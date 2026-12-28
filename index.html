@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Supersonic Wave Drag Lab — Custom Geometry &amp; Drag Formation</title>
+<title>Supersonic Wave Drag Lab — Custom Geometry &amp; Prandtl–Meyer Lab</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4ed8'/%3E%3Cpolygon points='4,16 16,10 28,16 16,22' fill='%23ffffff'/%3E%3C/svg%3E" />
 <style>
   :root {
@@ -373,20 +373,71 @@
     background: #e2e8f0;
     border: 1px solid rgba(15, 23, 42, 0.12);
   }
-  .bar-comp {
-    background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%);
-    transition: width 0.2s ease;
+  .bar-comp { background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%); transition: width 0.2s ease; }
+  .bar-exp { background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%); transition: width 0.2s ease; }
+  .story-text { margin: 10px 0 0; font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.5; }
+
+  /* Prandtl-Meyer & Exact Shock-Expansion Panel */
+  .pm-card {
+    background: var(--surface);
+    border: 1px solid rgba(29, 78, 216, 0.28);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
   }
-  .bar-exp {
-    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
-    transition: width 0.2s ease;
+  .pm-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
   }
-  .story-text {
-    margin: 10px 0 0;
-    font-size: 0.88rem;
-    color: var(--ink-secondary);
-    line-height: 1.5;
+  .pm-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .pm-chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    font-variant-numeric: tabular-nums;
   }
+  .pm-node {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .pm-arrow { font-size: 0.82rem; font-weight: 700; color: var(--ink-muted); }
+  .pm-wave {
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .pm-wave-shock { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+  .pm-wave-fan { background: var(--blue-soft); color: var(--blue); border-color: rgba(29,78,216,0.3); }
+  .pm-wave-flat { background: var(--surface); color: var(--ink-muted); border-color: var(--border); }
+  .pm-warn {
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    background: var(--red-soft);
+    border: 1px solid var(--red-border);
+    color: var(--red);
+    margin-bottom: 10px;
+    display: none;
+  }
+  .pm-table th, .pm-table td { padding: 7px 10px; font-size: 0.79rem; }
 
   .formula-bar {
     font-size: 0.8rem;
@@ -488,7 +539,7 @@
     </svg>
     <div>
       <div class="brand-title">Supersonic Wave Drag Lab</div>
-      <div class="brand-sub">Explore Geometry Changes &amp; Live Drag Formation</div>
+      <div class="brand-sub">Geometry Changes, Drag Formation &amp; Prandtl–Meyer</div>
     </div>
   </a>
   <nav class="nav-tabs" aria-label="Main sections">
@@ -508,7 +559,7 @@
     <h1 id="ov-heading">Explore Geometry Changes to Reduce Supersonic Wave Drag</h1>
     <p class="lead">
       Draw or build any 2D supersonic airfoil and watch <strong>how wave drag actually forms</strong>—oblique shock compression pushing back on front faces,
-      expansion suction pulling back on rear faces, and zero drag on flat midsections. Anchored to a verified <strong>6.0% symmetric double-wedge</strong> baseline at
+      <strong>Prandtl–Meyer expansion suction</strong> pulling back on rear faces, and zero drag on flat midsections. Anchored to a verified <strong>6.0% symmetric double-wedge</strong> baseline at
       <strong>M<sub>&infin;</sub> = 2.0</strong>, <strong>&alpha; = 0&deg;</strong>, and <strong>15 km ISA altitude</strong>
       (P<sub>&infin;</sub> = 12,111 Pa, &gamma; = 1.4, q<sub>&infin;</sub> = 33,910.8 Pa).
     </p>
@@ -546,7 +597,7 @@
     </div>
 
     <div class="btn-row">
-      <button type="button" class="btn btn-green" data-tab-link="custom">Draw Airfoil &amp; See How Drag Forms &rarr;</button>
+      <button type="button" class="btn btn-green" data-tab-link="custom">Draw Airfoil &amp; See Prandtl–Meyer Drag &rarr;</button>
       <button type="button" class="btn btn-primary" data-tab-link="simulator">Double-Wedge Baseline Solver (1%–15%) &rarr;</button>
       <button type="button" class="btn" data-tab-link="compare">Open Side-by-Side Compare Table &rarr;</button>
     </div>
@@ -559,8 +610,8 @@
           <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Sketch freehand or drag corners to see live streamlines, oblique shocks, expansion fans, and detached bow-shock warnings.</p>
         </div>
         <div class="card-muted">
-          <strong>2. How Drag Forms</strong>
-          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Watch red front compression push and blue rear expansion suction combine into total wave drag—plus exact drag buildup along the chord.</p>
+          <strong>2. Live Prandtl–Meyer Readout</strong>
+          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Trace exact shock–expansion Mach numbers (M<sub>1</sub> &rarr; M<sub>2</sub> &rarr; M<sub>3</sub> &hellip;), &nu;(M), pressure ratios, and SE vs. linearized wave drag.</p>
         </div>
         <div class="card-muted">
           <strong>3. Verified Baseline Scaling</strong>
@@ -711,10 +762,10 @@
 
   <!-- ===================== TAB 3: CUSTOM GEOMETRY & DRAG FORMATION ===================== -->
   <section id="tab-custom" class="tab-panel" aria-labelledby="cg-heading">
-    <span class="eyebrow">Geometry-Change &amp; Drag Formation Sandbox</span>
+    <span class="eyebrow">Geometry-Change, Drag Formation &amp; Prandtl–Meyer Sandbox</span>
     <h2 id="cg-heading">Build or Draw Any Airfoil — Watch How Wave Drag Forms</h2>
     <p class="lead">
-      Drag corners or draw freehand to see <strong>live streamlines, shocks, expansion fans, and where drag builds up</strong> across your shape.
+      Drag corners or draw freehand to see <strong>live streamlines, shocks, Prandtl–Meyer expansion fans, exact Mach numbers, and where drag builds up</strong> across your shape.
       Red faces show <strong>high-pressure compression pushing back</strong>; blue faces show <strong>low-pressure suction pulling back</strong>; flat midsections create nearly zero drag.
       Synced to Simulator flight conditions (<span id="cgSyncBadge">M = 2.00, &alpha; = 0.0&deg;, 15.0 km, c = 1.0 m</span>).
     </p>
@@ -759,12 +810,12 @@
       </div>
       <div class="legend" style="margin-top:8px;">
         <span class="legend-item"><span class="swatch-line" style="background:#dc2626;"></span>Oblique Shock / Compression Push (+C<sub>p</sub>)</span>
-        <span class="legend-item"><span class="swatch-line" style="background:#2563eb;"></span>Expansion Fan / Suction Pull (&minus;C<sub>p</sub>)</span>
+        <span class="legend-item"><span class="swatch-line" style="background:#2563eb;"></span>Prandtl–Meyer Fan / Suction Pull (&minus;C<sub>p</sub>)</span>
         <span class="legend-item"><span class="swatch-line" style="background:#64748b;"></span>Illustrative Streamlines / Flat Neutral Surface</span>
         <span class="legend-item"><span class="swatch-line" style="background:#94a3b8;border-top:2px dashed #64748b;height:0;"></span>6.0% Double-Wedge Ref.</span>
       </div>
       <div class="text-muted" style="font-size:0.72rem;margin-top:5px;">
-        Illustrative linearized flow streamlines &amp; shock positions show how your shape deflects supersonic air and creates pressure drag (quantitative drag uses the linearized surface-slope integral, not full Euler/CFD).
+        Illustrative linearized flow streamlines &amp; wave rays show where compression shocks and Prandtl–Meyer fans form (vertical axis exaggerated for editing; exact Mach and pressure values are computed below).
       </div>
     </div>
 
@@ -807,6 +858,46 @@
         <div class="m-val text-green" id="cgStiff">42.2%</div>
         <div class="m-sub" id="cgArea">Section area A/c&sup2; = 0.0300</div>
       </div>
+    </div>
+
+    <!-- LIVE PRANDTL-MEYER & EXACT SHOCK-EXPANSION READOUT -->
+    <div class="pm-card mb-12" id="cgPmCard">
+      <div class="pm-head">
+        <div>
+          <h3 style="margin:0;font-size:0.96rem;">Prandtl–Meyer &amp; Exact Shock–Expansion Readout</h3>
+          <div class="text-muted" id="cgPmMeta" style="font-size:0.76rem;margin-top:2px;">
+            Freestream: M<sub>1</sub> = 2.00 &middot; &nu;(M<sub>1</sub>) = 26.38&deg; &middot; &mu; = 30.0&deg; &middot; &gamma; = 1.4
+          </div>
+        </div>
+        <div class="pm-controls">
+          <span class="badge badge-blue" id="cgPmCompareBadge">Exact SE: 289.3 N/m vs Linear: 281.3 N/m</span>
+          <button type="button" class="btn btn-sm btn-mode active" id="cgPmSurfUpper">Upper Surface</button>
+          <button type="button" class="btn btn-sm btn-mode" id="cgPmSurfLower">Lower Surface</button>
+        </div>
+      </div>
+
+      <div id="cgPmWarn" class="pm-warn"></div>
+      <div id="cgPmChain" class="pm-chain" aria-label="Flow station progression"></div>
+
+      <div class="table-wrap">
+        <table class="pm-table">
+          <thead>
+            <tr>
+              <th>Region (x/c)</th>
+              <th>Wave Event</th>
+              <th>Turn &Delta;&theta;</th>
+              <th>Local M</th>
+              <th>&nu;(M)</th>
+              <th>Mach &mu;</th>
+              <th>p / p<sub>&infin;</sub></th>
+              <th>C<sub>p</sub> (Exact SE)</th>
+              <th>C<sub>p</sub> (Linear)</th>
+            </tr>
+          </thead>
+          <tbody id="cgPmTbody"></tbody>
+        </table>
+      </div>
+      <div id="cgPmFootnote" class="text-muted" style="font-size:0.74rem;margin-top:8px;"></div>
     </div>
 
     <div class="grid-2">
@@ -891,7 +982,7 @@
     <span class="eyebrow">Quality Assurance</span>
     <h2 id="ver-heading">Verification Proof &amp; Physical Limitations</h2>
     <p class="lead">
-      Every dynamic plot and custom shape solver runs on explicit, traceable linearized supersonic relations verified directly against analytical hand calculations for the 8.0% baseline.
+      Every dynamic plot and custom shape solver runs on explicit, traceable supersonic relations verified directly against analytical hand calculations for the 8.0% baseline and exact Anderson shock–expansion marching.
     </p>
 
     <div class="card" style="border-color:var(--green-border);background:#f9fefb;">
@@ -922,8 +1013,9 @@
       <h3>Governing Equations Used Across Tabs</h3>
       <div class="formula-bar">
         Double Wedge (symmetric, &alpha; = 0&deg;): C_dw = 4 &middot; &theta;&sup2; / &radic;(M&infin;&sup2; &minus; 1), &nbsp;&theta; = arctan(t/c)<br/>
-        General Custom Airfoil: C_dw = (2 / &radic;(M&infin;&sup2; &minus; 1)) &middot; &Sigma; [ (arctan(dy_u/dx) &minus; &alpha;)&sup2; + (&alpha; &minus; arctan(dy_l/dx))&sup2; ] &middot; &Delta;(x/c)<br/>
-        Local Drag Density (area under curve = D&prime;_w): d&prime;(x/c) = [ C_p,u&middot;&theta;_u + C_p,l&middot;&theta;_l ] &middot; q&infin; &middot; c<br/>
+        Prandtl–Meyer Function: &nu;(M) = &radic;((\u03b3+1)/(\u03b3&minus;1))&middot;arctan&radic;((\u03b3&minus;1)/(\u03b3+1)&middot;(M&sup2;&minus;1)) &minus; arctan&radic;(M&sup2;&minus;1)<br/>
+        Expansion Fan Marching: &nu;(M_next) = &nu;(M_prev) + |\u0394\u03b8|, &nbsp;p_next/p_prev = ((1 + 0.2&middot;M_prev&sup2;)/(1 + 0.2&middot;M_next&sup2;))^3.5<br/>
+        Exact SE Pressure Coeff.: C_p,SE = (2 / (\u03b3&middot;M&infin;&sup2;)) &middot; (p/p&infin; &minus; 1), &nbsp;&Delta;C_dw,SE = C_p,SE &middot; (ds/c) &middot; sin(&theta;)<br/>
         Wave Drag per Unit Span: D&prime;_w = C_dw &middot; q&infin; &middot; c, &nbsp;where q&infin; = 0.5 &middot; &gamma; &middot; P&infin; &middot; M&infin;&sup2;
       </div>
       <p class="text-muted" style="font-size:0.8rem;margin:8px 0 0;">
@@ -941,7 +1033,7 @@
       <div class="card">
         <h3>2. Nonlinear Shock Entropy O(&theta;&sup3;)</h3>
         <p class="text-muted" style="font-size:0.82rem;margin:4px 0 0;">
-          Finite-strength shock losses grow noticeably above ~8%–10% thickness or at high supersonic Mach numbers beyond small-disturbance linear theory.
+          Finite-strength shock losses grow noticeably above ~8%–10% thickness; compare the exact SE vs. Linearized badge in Custom Geometry to observe this directly.
         </p>
       </div>
       <div class="card">
@@ -964,14 +1056,14 @@
     <span class="eyebrow">Scholarly Context</span>
     <h2 id="ref-heading">Literature &amp; References</h2>
     <p class="lead">
-      Core classical references and study sources informing the supersonic wave drag formulation, shock-expansion visualization, and shape-comparison methodology.
+      Core classical references and study sources informing the supersonic wave drag formulation, Prandtl–Meyer shock–expansion solver, and shape-comparison methodology.
     </p>
 
     <div class="card">
       <ol class="ref-list">
         <li>
           <strong>Anderson, J. D. Jr.</strong> <em>Modern Compressible Flow: With Historical Perspective.</em> McGraw-Hill.
-          Standard reference for linearized supersonic airfoil theory, oblique shock &theta;&ndash;&beta;&ndash;M relations, Prandtl&ndash;Meyer expansion fans, and International Standard Atmosphere (ISA) tables.
+          Standard reference for oblique shock &theta;&ndash;&beta;&ndash;M relations, Prandtl&ndash;Meyer expansion theory, shock–expansion airfoil analysis, linearized supersonic theory, and International Standard Atmosphere (ISA) tables.
         </li>
         <li>
           <strong>Jones, R. T. (1956).</strong> <em>Theory of Wing-Body Drag at Supersonic Speeds.</em> NACA Report 1284.
@@ -989,7 +1081,7 @@
 </main>
 
 <footer>
-  <span>Supersonic Wave Drag Lab · Explore Geometry Changes to Reduce Supersonic Wave Drag (Baseline: M<sub>&infin;</sub> = 2.0, &alpha; = 0&deg;, 15 km ISA, c = 1.0 m)</span>
+  <span>Supersonic Wave Drag Lab · Explore Geometry Changes, Drag Formation &amp; Prandtl–Meyer (Baseline: M<sub>&infin;</sub> = 2.0, &alpha; = 0&deg;, 15 km ISA, c = 1.0 m)</span>
   <span>Self-contained single-file HTML5 Canvas simulator</span>
 </footer>
 
@@ -998,6 +1090,10 @@
   "use strict";
 
   const GAMMA = 1.4;
+  const G_RATIO = (GAMMA + 1) / (GAMMA - 1);
+  const SQRT_G_RATIO = Math.sqrt(G_RATIO);
+  const INV_SQRT_G_RATIO = 1 / SQRT_G_RATIO;
+  const NU_MAX = (Math.PI / 2) * (SQRT_G_RATIO - 1);
   const REF_TC = 6.0;
   const BASE_TC = 8.0;
   const I8_SOLID = Math.pow(0.08, 3) / 48.0;
@@ -1037,7 +1133,7 @@
   }
 
   function maxDeflectionInfo(M) {
-    const mu = Math.asin(1 / M);
+    const mu = Math.asin(Math.min(1, 1 / Math.max(1.0001, M)));
     let bestTheta = 0;
     let bestBeta = mu;
     const steps = 260;
@@ -1053,17 +1149,157 @@
   }
 
   function solveWeakShockBeta(M, thetaRad) {
+    if (M <= 1.0001) return null;
     const info = maxDeflectionInfo(M);
     if (thetaRad <= 1e-6) return info.mu;
     if (thetaRad >= info.thetaMax) return null;
     let lo = info.mu;
     let hi = info.betaMax;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 44; i++) {
       const mid = 0.5 * (lo + hi);
       if (obliqueTheta(M, mid) < thetaRad) lo = mid;
       else hi = mid;
     }
     return 0.5 * (lo + hi);
+  }
+
+  // ================ PRANDTL-MEYER & EXACT SHOCK-EXPANSION ================
+  function prandtlMeyerNu(M) {
+    if (M <= 1.0) return 0;
+    const m2m1 = M * M - 1;
+    return SQRT_G_RATIO * Math.atan(INV_SQRT_G_RATIO * Math.sqrt(m2m1)) - Math.atan(Math.sqrt(m2m1));
+  }
+
+  function inversePrandtlMeyer(nuRad) {
+    if (nuRad <= 0) return 1.0;
+    if (nuRad >= NU_MAX - 1e-5) return 50.0;
+    let lo = 1.0;
+    let hi = 4.0;
+    while (prandtlMeyerNu(hi) < nuRad && hi < 500) hi *= 2;
+    for (let i = 0; i < 56; i++) {
+      const mid = 0.5 * (lo + hi);
+      if (prandtlMeyerNu(mid) < nuRad) lo = mid;
+      else hi = mid;
+    }
+    return 0.5 * (lo + hi);
+  }
+
+  function obliqueShockState(M1, thetaRad) {
+    if (M1 <= 1.0001) return { detached: true };
+    const beta = solveWeakShockBeta(M1, thetaRad);
+    if (beta === null) return { detached: true };
+    const Mn1 = M1 * Math.sin(beta);
+    if (Mn1 <= 1.0) return { detached: false, beta, M2: M1, pRatio: 1.0 };
+    const Mn2Sq = (1 + 0.5 * (GAMMA - 1) * Mn1 * Mn1) / (GAMMA * Mn1 * Mn1 - 0.5 * (GAMMA - 1));
+    const Mn2 = Math.sqrt(Math.max(1e-9, Mn2Sq));
+    const sinDiff = Math.sin(Math.max(1e-6, beta - thetaRad));
+    const M2 = Mn2 / sinDiff;
+    const pRatio = 1 + ((2 * GAMMA) / (GAMMA + 1)) * (Mn1 * Mn1 - 1);
+    return { detached: false, beta, M2, pRatio };
+  }
+
+  function expansionState(M1, dThetaExpRad) {
+    const nu1 = prandtlMeyerNu(M1);
+    const nu2 = nu1 + Math.max(0, dThetaExpRad);
+    const vacuum = nu2 >= NU_MAX - 1e-4;
+    const M2 = vacuum ? 50.0 : inversePrandtlMeyer(nu2);
+    const pRatio = vacuum
+      ? 0
+      : Math.pow((1 + 0.5 * (GAMMA - 1) * M1 * M1) / (1 + 0.5 * (GAMMA - 1) * M2 * M2), GAMMA / (GAMMA - 1));
+    return { M2, nu2, pRatio, vacuum };
+  }
+
+  function marchShockExpansion(segs, MInf, qInf, pInf) {
+    let curM = MInf;
+    let curP = pInf;
+    let prevTh = 0;
+    let failed = false;
+    let failReason = "";
+    let seCdw = 0;
+    let totalFanRad = 0;
+    let fanCount = 0;
+    let shockCount = 0;
+    const regions = [];
+
+    for (let i = 0; i < segs.length; i++) {
+      const seg = segs[i];
+      const dTh = seg.th - prevTh;
+      prevTh = seg.th;
+      const turnDeg = (dTh * 180) / Math.PI;
+      let event = i === 0 ? "Mach Wave" : "Uniform";
+      let betaDeg = null;
+      let waveType = "flat";
+
+      if (!failed) {
+        if (dTh > 1e-4) {
+          const sh = obliqueShockState(curM, dTh);
+          if (sh.detached || sh.M2 < 1.0) {
+            failed = true;
+            failReason = sh.detached
+              ? `Attached-shock limit exceeded at x/c = ${seg.x0.toFixed(2)} (turn +${turnDeg.toFixed(1)}°). A detached bow shock / subsonic pocket forms, so exact shock–expansion marching stops here.`
+              : `Downstream Mach dropped below 1.0 (subsonic) at x/c = ${seg.x0.toFixed(2)}. Shock–expansion marching stops here.`;
+            event = "Detached / Subsonic";
+            waveType = "shock";
+          } else {
+            curM = sh.M2;
+            curP *= sh.pRatio;
+            event = "Oblique Shock";
+            betaDeg = (sh.beta * 180) / Math.PI;
+            waveType = "shock";
+            shockCount++;
+          }
+        } else if (dTh < -1e-4) {
+          const ex = expansionState(curM, -dTh);
+          curM = ex.M2;
+          curP *= ex.pRatio;
+          event = ex.vacuum ? "Vacuum Expansion" : "P–M Fan";
+          waveType = "fan";
+          totalFanRad += -dTh;
+          fanCount++;
+        }
+      } else {
+        event = "Subsonic / N/A";
+      }
+
+      const cpSe = failed ? null : ((curP / pInf) - 1) * (2 / (GAMMA * MInf * MInf));
+      const ds = Math.hypot(seg.x1 - seg.x0, seg.y1 - seg.y0);
+      if (!failed) seCdw += cpSe * ds * Math.sin(seg.th);
+
+      regions.push({
+        idx: i, x0: seg.x0, x1: seg.x1, event, waveType, turnDeg, betaDeg,
+        M: failed ? null : curM,
+        nuDeg: failed ? null : (prandtlMeyerNu(curM) * 180) / Math.PI,
+        muDeg: failed ? null : (Math.asin(Math.min(1, 1 / Math.max(1, curM))) * 180) / Math.PI,
+        pRatio: failed ? null : curP / pInf,
+        cpSe, cpLin: seg.cp, failed
+      });
+    }
+
+    // Trailing-edge turn back toward freestream (theta = 0)
+    const dThTe = 0 - prevTh;
+    let teWave = "None";
+    let teType = "flat";
+    let teBetaDeg = null;
+    if (!failed) {
+      if (dThTe > 1e-4) {
+        const teSh = obliqueShockState(curM, dThTe);
+        teWave = teSh.detached ? "TE Bow Shock" : "TE Oblique Shock";
+        teBetaDeg = teSh.detached ? null : (teSh.beta * 180) / Math.PI;
+        teType = "shock";
+      } else if (dThTe < -1e-4) {
+        teWave = "TE P–M Fan";
+        teType = "fan";
+      }
+    }
+
+    return {
+      regions, failed, failReason,
+      seCdw: failed ? null : seCdw,
+      seDw: failed ? null : seCdw * qInf,
+      totalFanDeg: (totalFanRad * 180) / Math.PI,
+      fanCount, shockCount,
+      teWave, teType, teTurnDeg: (dThTe * 180) / Math.PI, teBetaDeg
+    };
   }
 
   function wedgeAero(tcPct, M, alphaDeg, altKm, chord) {
@@ -1132,6 +1368,7 @@
     cgSymmetric: true,
     cgShowFlow: true,
     cgShowPressure: true,
+    cgPmSurface: "upper",
     cgPreset: "wedge50",
     cgUpper: [],
     cgLower: []
@@ -1215,7 +1452,8 @@
   function analyzeCustom(upper, lower, M, alphaDeg, altKm, chord) {
     const alpha = (alphaDeg * Math.PI) / 180;
     const betaM = machBeta(M);
-    const qInf = dynamicPressure(M, altKm);
+    const pInf = isaPressure(altKm);
+    const qInf = 0.5 * GAMMA * pInf * M * M;
     const maxInfo = maxDeflectionInfo(M);
 
     let cdw = 0;
@@ -1296,6 +1534,12 @@
     const maxNose = Math.max(noseU, noseL);
     const detached = maxNose >= maxInfo.thetaMax || maxSlope > 1.2;
 
+    const seUpper = marchShockExpansion(upperSegs, M, qInf, pInf);
+    const seLower = marchShockExpansion(lowerSegs, M, qInf, pInf);
+    const seValid = !seUpper.failed && !seLower.failed;
+    const seCdw = seValid ? seUpper.seCdw + seLower.seCdw : null;
+    const seDw = seValid ? seCdw * qInf * chord : null;
+
     let validity = {
       level: "green",
       label: `Attached & Linear Valid (max |θ| = ${maxAbsThetaDeg.toFixed(1)}° ≤ 8°)`
@@ -1324,8 +1568,9 @@
       maxAbsThetaDeg, thetaMaxDeg, detached,
       noseBetaU: noseU > 0 ? solveWeakShockBeta(M, noseU) : null,
       noseBetaL: noseL > 0 ? solveWeakShockBeta(M, noseL) : null,
-      mu: maxInfo.mu, qInf, chord,
+      mu: maxInfo.mu, pInf, qInf, chord,
       upperSegs, lowerSegs,
+      seUpper, seLower, seValid, seCdw, seDw,
       refWedge, validity
     };
   }
@@ -1493,19 +1738,12 @@
     const canvas = document.getElementById("flowCanvas");
     const { ctx, w, h } = prepCanvas(canvas, 285);
 
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 1;
-    for (let x = 40; x < w; x += 40) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    for (let y = 40; y < h; y += 40) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-    }
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+    for (let x = 40; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 40; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-    ctx.strokeStyle = "rgba(100,116,139,0.28)";
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([12, 10]);
-    ctx.lineDashOffset = -flowOffset;
+    ctx.strokeStyle = "rgba(100,116,139,0.28)"; ctx.lineWidth = 1.2;
+    ctx.setLineDash([12, 10]); ctx.lineDashOffset = -flowOffset;
     for (const ry of [32, 68, 104, 181, 217, 253]) {
       ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(w, ry); ctx.stroke();
     }
@@ -1522,23 +1760,14 @@
     ctx.rotate((state.alpha * Math.PI) / 180);
     const lx = -chordPx * 0.5, rx = chordPx * 0.5;
     ctx.beginPath();
-    ctx.moveTo(lx, 0);
-    ctx.lineTo(0, -halfH);
-    ctx.lineTo(rx, 0);
-    ctx.lineTo(0, halfH);
-    ctx.closePath();
-    ctx.fillStyle = "rgba(220,38,38,0.14)";
-    ctx.fill();
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    ctx.moveTo(lx, 0); ctx.lineTo(0, -halfH); ctx.lineTo(rx, 0); ctx.lineTo(0, halfH); ctx.closePath();
+    ctx.fillStyle = "rgba(220,38,38,0.14)"; ctx.fill();
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2; ctx.stroke();
 
     ctx.beginPath();
     ctx.moveTo(0, -halfH); ctx.lineTo(rx, 0);
     ctx.moveTo(0, halfH); ctx.lineTo(rx, 0);
-    ctx.strokeStyle = "#2563eb";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
 
     const cosA = Math.cos((state.alpha * Math.PI) / 180);
@@ -1551,14 +1780,12 @@
     const rayLen = Math.min(260, w * 0.34);
 
     if (res.detached) {
-      ctx.strokeStyle = "#dc2626";
-      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(pLE.x + 120, pLE.y - 120);
       ctx.quadraticCurveTo(pLE.x - 28, pLE.y, pLE.x + 120, pLE.y + 120);
       ctx.stroke();
-      ctx.fillStyle = "#b91c1c";
-      ctx.font = "bold 11px sans-serif";
+      ctx.fillStyle = "#b91c1c"; ctx.font = "bold 11px sans-serif";
       ctx.fillText("Detached Bow Shock", pLE.x - 135, pLE.y - 14);
     } else {
       if (res.betaUF !== null) {
@@ -1656,7 +1883,7 @@
     ctx.textAlign = "left";
   }
 
-  // ================ RENDER CUSTOM GEOMETRY & DRAG FORMATION ================
+  // ================ RENDER CUSTOM GEOMETRY & PRANDTL-MEYER ================
   const cgPad = { l: 58, r: 30, t: 22, b: 36 };
   const CG_XMIN = -0.08;
   const CG_XMAX = 1.12;
@@ -1689,18 +1916,128 @@
       return `Your nose angle (${res.maxAbsThetaDeg.toFixed(1)}°) exceeds the ${res.thetaMaxDeg.toFixed(1)}° attached-shock limit at M=${state.M.toFixed(2)} — a strong detached bow shock forms ahead of the leading edge, spiking real drag far above this linearized trend (${compPct}% front push / ${expPct}% rear suction).`;
     }
     if (res.flatPct >= 20) {
-      return `The flat midsection (~${Math.round(res.flatPct)}% of chord) runs parallel to the flow and creates almost zero drag, forcing steeper nose and tail ramps: ${compPct}% hits as front shock push (${res.compDw.toFixed(1)} N/m) and ${expPct}% pulls as rear suction (${res.expDw.toFixed(1)} N/m) — ${rel} vs. the 6.0% symmetric wedge, with extra internal stiffness (${res.stiffPct.toFixed(1)}% of 8%).`;
+      return `The flat midsection (~${Math.round(res.flatPct)}% of chord) runs parallel to the flow and creates almost zero drag, forcing steeper nose and tail ramps: ${compPct}% hits as front shock push (${res.compDw.toFixed(1)} N/m) and ${expPct}% pulls as rear Prandtl–Meyer suction (${res.expDw.toFixed(1)} N/m) — ${rel} vs. the 6.0% symmetric wedge, with extra internal stiffness (${res.stiffPct.toFixed(1)}% of 8%).`;
     }
     if (Math.abs(compPct - expPct) <= 6) {
       if (state.cgPreset === "biconvex") {
-        return `Smooth curvature continuously expands the flow along the body: ${compPct}% of wave drag comes from front compression pushing back (${res.compDw.toFixed(1)} N/m) and ${expPct}% from rear suction pulling back (${res.expDw.toFixed(1)} N/m) — ${rel} vs. the 6.0% double wedge at equal t/c (though ~25% lower at equal internal area).`;
+        return `Smooth curvature continuously expands the flow along the body: ${compPct}% of wave drag comes from front compression pushing back (${res.compDw.toFixed(1)} N/m) and ${expPct}% from rear Prandtl–Meyer suction pulling back (${res.expDw.toFixed(1)} N/m) — ${rel} vs. the 6.0% double wedge at equal t/c (though ~25% lower at equal internal area).`;
       }
-      return `A balanced shape near ${pkPct}% peak splits wave drag evenly: ${compPct}% from front compression pushing back (${res.compDw.toFixed(1)} N/m) and ${expPct}% from rear expansion suction pulling back (${res.expDw.toFixed(1)} N/m).`;
+      return `A balanced shape near ${pkPct}% peak splits wave drag evenly: ${compPct}% from front compression pushing back (${res.compDw.toFixed(1)} N/m) and ${expPct}% from rear Prandtl–Meyer suction pulling back (${res.expDw.toFixed(1)} N/m).`;
     }
     if (compPct > expPct) {
       return `Because the peak sits forward at ${pkPct}% chord, the front ramp is steep and rear ramp is gentle: ${compPct}% of wave drag comes from front compression pushing back (${res.compDw.toFixed(1)} N/m) and ${expPct}% from rear suction (${res.expDw.toFixed(1)} N/m) — ${rel} vs. the 6.0% double wedge.`;
     }
-    return `Because the peak sits aft at ${pkPct}% chord, the front ramp is gentle and the tail drops steeply: ${expPct}% of wave drag comes from rear expansion suction pulling back (${res.expDw.toFixed(1)} N/m) and ${compPct}% from front compression (${res.compDw.toFixed(1)} N/m) — ${rel} vs. the 6.0% double wedge.`;
+    return `Because the peak sits aft at ${pkPct}% chord, the front ramp is gentle and the tail drops steeply: ${expPct}% of wave drag comes from rear Prandtl–Meyer suction pulling back (${res.expDw.toFixed(1)} N/m) and ${compPct}% from front compression (${res.compDw.toFixed(1)} N/m) — ${rel} vs. the 6.0% double wedge.`;
+  }
+
+  function renderPrandtlMeyerPanel(res) {
+    const se = state.cgPmSurface === "upper" ? res.seUpper : res.seLower;
+    const surfLabel = state.cgPmSurface === "upper" ? "Upper" : "Lower";
+    document.getElementById("cgPmSurfUpper").classList.toggle("active", state.cgPmSurface === "upper");
+    document.getElementById("cgPmSurfLower").classList.toggle("active", state.cgPmSurface === "lower");
+
+    const nuInfDeg = (prandtlMeyerNu(state.M) * 180) / Math.PI;
+    const muInfDeg = (Math.asin(1 / state.M) * 180) / Math.PI;
+    document.getElementById("cgPmMeta").textContent =
+      `Freestream: M₁ = ${state.M.toFixed(2)} · ν(M₁) = ${nuInfDeg.toFixed(2)}° · μ = ${muInfDeg.toFixed(1)}° · γ = 1.4 (${surfLabel} surface shown)`;
+
+    const cmpBadge = document.getElementById("cgPmCompareBadge");
+    if (res.seValid) {
+      const gap = ((res.seDw - res.dw) / Math.max(1e-6, res.dw)) * 100;
+      const gSign = gap >= 0 ? "+" : "";
+      cmpBadge.className = Math.abs(gap) <= 5 ? "badge badge-green" : "badge badge-amber";
+      cmpBadge.textContent = `Exact SE: ${res.seDw.toFixed(1)} N/m vs Linear: ${res.dw.toFixed(1)} N/m (${gSign}${gap.toFixed(1)}%)`;
+    } else {
+      cmpBadge.className = "badge badge-red";
+      cmpBadge.textContent = "Exact SE: Detached / Subsonic";
+    }
+
+    const warnEl = document.getElementById("cgPmWarn");
+    if (se.failed) {
+      warnEl.style.display = "block";
+      warnEl.textContent = se.failReason;
+    } else {
+      warnEl.style.display = "none";
+    }
+
+    // Build visual station chain pills
+    const chainEl = document.getElementById("cgPmChain");
+    const waveClass = (t) => t === "shock" ? "pm-wave-shock" : t === "fan" ? "pm-wave-fan" : "pm-wave-flat";
+    const chainParts = [`<span class="pm-node">M<sub>1</sub> = ${state.M.toFixed(2)}</span>`];
+
+    if (se.regions.length <= 6) {
+      se.regions.forEach((rg, idx) => {
+        const turnTxt = `${rg.turnDeg >= 0 ? "+" : ""}${rg.turnDeg.toFixed(1)}°`;
+        chainParts.push(`<span class="pm-arrow">&rarr;</span>`);
+        chainParts.push(`<span class="pm-wave ${waveClass(rg.waveType)}">${rg.event} (${turnTxt})</span>`);
+        chainParts.push(`<span class="pm-arrow">&rarr;</span>`);
+        chainParts.push(
+          rg.failed
+            ? `<span class="pm-node" style="color:#b91c1c;">Bow Shock / Subsonic</span>`
+            : `<span class="pm-node">M<sub>${idx + 2}</sub> = ${rg.M.toFixed(2)}</span>`
+        );
+      });
+      if (!se.failed && se.teWave !== "None") {
+        const teTxt = `${se.teTurnDeg >= 0 ? "+" : ""}${se.teTurnDeg.toFixed(1)}°`;
+        chainParts.push(`<span class="pm-arrow">&rarr;</span>`);
+        chainParts.push(`<span class="pm-wave ${waveClass(se.teType)}">${se.teWave} (${teTxt})</span>`);
+      }
+    } else {
+      const first = se.regions[0];
+      const lastValid = [...se.regions].reverse().find((r) => !r.failed);
+      chainParts.push(`<span class="pm-arrow">&rarr;</span>`);
+      chainParts.push(`<span class="pm-wave ${waveClass(first.waveType)}">LE ${first.event} (${first.turnDeg >= 0 ? "+" : ""}${first.turnDeg.toFixed(1)}°)</span>`);
+      if (first.M !== null) {
+        chainParts.push(`<span class="pm-arrow">&rarr;</span>`);
+        chainParts.push(`<span class="pm-node">M<sub>nose</sub> = ${first.M.toFixed(2)}</span>`);
+      }
+      if (!se.failed && se.fanCount > 0) {
+        chainParts.push(`<span class="pm-arrow">&rarr;</span>`);
+        chainParts.push(`<span class="pm-wave pm-wave-fan">Continuous P–M Expansion (&Sigma;|&Delta;&nu;| = ${se.totalFanDeg.toFixed(1)}°)</span>`);
+      }
+      if (lastValid && lastValid !== first) {
+        chainParts.push(`<span class="pm-arrow">&rarr;</span>`);
+        chainParts.push(`<span class="pm-node">M<sub>TE</sub> = ${lastValid.M.toFixed(2)}</span>`);
+      }
+      if (!se.failed && se.teWave !== "None") {
+        chainParts.push(`<span class="pm-arrow">&rarr;</span>`);
+        chainParts.push(`<span class="pm-wave ${waveClass(se.teType)}">${se.teWave} (${se.teTurnDeg >= 0 ? "+" : ""}${se.teTurnDeg.toFixed(1)}°)</span>`);
+      }
+    }
+    chainEl.innerHTML = chainParts.join("");
+
+    // Select compact table rows (all segments if ≤ 8, else 5 representative stations)
+    let rowsToShow = se.regions;
+    let sampled = false;
+    if (se.regions.length > 8) {
+      const n = se.regions.length;
+      const picks = [...new Set([0, Math.floor(n * 0.25), Math.floor(n * 0.5), Math.floor(n * 0.75), n - 1])];
+      rowsToShow = picks.map((idx) => se.regions[idx]);
+      sampled = true;
+    }
+
+    document.getElementById("cgPmTbody").innerHTML = rowsToShow.map((rg) => {
+      const evBadge = rg.waveType === "shock"
+        ? `<span class="badge badge-red">${rg.event}${rg.betaDeg ? ` (β=${rg.betaDeg.toFixed(1)}°)` : ""}</span>`
+        : rg.waveType === "fan"
+          ? `<span class="badge badge-blue">${rg.event}</span>`
+          : `<span class="badge badge-neutral">${rg.event}</span>`;
+      return `<tr>
+        <td><strong>${rg.x0.toFixed(2)} – ${rg.x1.toFixed(2)}</strong></td>
+        <td>${evBadge}</td>
+        <td>${rg.turnDeg >= 0 ? "+" : ""}${rg.turnDeg.toFixed(2)}°</td>
+        <td>${rg.M === null ? "—" : rg.M.toFixed(3)}</td>
+        <td>${rg.nuDeg === null ? "—" : rg.nuDeg.toFixed(2) + "°"}</td>
+        <td>${rg.muDeg === null ? "—" : rg.muDeg.toFixed(1) + "°"}</td>
+        <td>${rg.pRatio === null ? "—" : rg.pRatio.toFixed(3)}</td>
+        <td>${rg.cpSe === null ? "—" : (rg.cpSe >= 0 ? "+" : "") + rg.cpSe.toFixed(4)}</td>
+        <td>${(rg.cpLin >= 0 ? "+" : "") + rg.cpLin.toFixed(4)}</td>
+      </tr>`;
+    }).join("");
+
+    document.getElementById("cgPmFootnote").textContent = sampled
+      ? `Showing 5 representative stations across ${se.regions.length} smooth segments (${surfLabel.toLowerCase()} surface). Exact SE drag integrates all ${se.regions.length} segments using oblique shock θ–β–M + isentropic Prandtl–Meyer marching.`
+      : `Turn Δθ > 0 turns into the flow (red oblique shock, pressure rises); Δθ < 0 turns away (blue Prandtl–Meyer fan, Mach rises & pressure drops). At small angles (< 8°), Exact SE and Linearized Cp agree closely.`;
   }
 
   function renderCustomGeometry() {
@@ -1733,6 +2070,7 @@
     const cls = res.validity.level === "green" ? "badge-green" : res.validity.level === "amber" ? "badge-amber" : "badge-red";
     document.getElementById("cgStatus").innerHTML = `<span class="badge ${cls}">${res.validity.label}</span>`;
 
+    renderPrandtlMeyerPanel(res);
     drawCustomCanvas(res);
     drawCustomCpCanvas(res);
     drawCustomDragCanvas(res);
@@ -1744,7 +2082,6 @@
     ctx.rect(cgPad.l, cgPad.t, box.pw, box.ph);
     ctx.clip();
 
-    // 1. Animated Illustrative Streamlines deflected over the shape
     const yLevels = [0.015, 0.036, 0.060, 0.088, 0.116];
     const betaTop = res.detached ? 1.0 : (res.noseBetaU || res.mu);
     const betaBot = res.detached ? 1.0 : (res.noseBetaL || res.mu);
@@ -1766,7 +2103,6 @@
             if (x <= 1.0) {
               const xClamped = Math.max(0, x);
               const bodyY = isUpper ? interpPoly(state.cgUpper, xClamped) : interpPoly(state.cgLower, xClamped);
-              // Smooth onset across shock front
               const blend = res.detached
                 ? Math.min(1, (x - xShock) / 0.055)
                 : Math.min(1, (x - xShock) / 0.02);
@@ -1777,7 +2113,6 @@
                 y = deflected + (isUpper ? 0.006 * blend : -0.006 * blend);
               }
             } else {
-              // Gentle wake straightening past trailing edge
               const tailDecay = Math.exp(-(x - 1.0) * 6);
               y = yBase + (isUpper ? 0.004 : -0.004) * tailDecay;
             }
@@ -1797,7 +2132,6 @@
     drawStreamFamily(false);
     ctx.setLineDash([]);
 
-    // 2. Corner Oblique Shocks & Expansion Fans (Upper & Lower)
     const lePx = box.toX(0), lePy = box.toY(0);
     const rayLen = Math.min(260, box.pw * 0.28);
 
@@ -1812,7 +2146,7 @@
 
     const drawSurfaceWaves = (segs, isUpper) => {
       if (!segs.length) return;
-      const signY = isUpper ? -1 : 1; // canvas y goes down
+      const signY = isUpper ? -1 : 1;
       const dense = segs.length > 8;
       let accTurn = 0;
 
@@ -1840,14 +2174,11 @@
             drawFan(ctx, vx, vy, aMid - signY * spread * 0.45, aMid + signY * spread * 0.55, rayLen * 0.72, "rgba(37, 99, 235, 0.7)");
           }
         } else {
-          // Smooth curve (Biconvex / Freehand): draw nose shock + spaced expansion/compression rays
           if (i === 0) {
             if (seg.th > 0.006) {
               const b = solveWeakShockBeta(state.M, Math.min(seg.th, 0.35)) || res.mu;
-              ctx.strokeStyle = "rgba(220, 38, 38, 0.82)";
-              ctx.lineWidth = 2.0;
-              ctx.beginPath();
-              ctx.moveTo(vx, vy);
+              ctx.strokeStyle = "rgba(220, 38, 38, 0.82)"; ctx.lineWidth = 2.0;
+              ctx.beginPath(); ctx.moveTo(vx, vy);
               ctx.lineTo(vx + rayLen * Math.cos(b), vy + signY * rayLen * Math.sin(b));
               ctx.stroke();
             } else if (seg.th < -0.006) {
@@ -1859,9 +2190,8 @@
               const ang = signY * res.mu;
               ctx.strokeStyle = accTurn > 0 ? "rgba(220, 38, 38, 0.48)" : "rgba(37, 99, 235, 0.46)";
               ctx.lineWidth = 1.1;
-              ctx.beginPath();
-              ctx.moveTo(vx, vy);
-              ctx.lineTo(vx + rayLen * 0.6 * Math.cos(ang), vy + rayLen * 0.6 * Math.sin(ang));
+              ctx.beginPath(); ctx.moveTo(vx, vy);
+              ctx.lineTo(vx + rayLen * 0.6 * Math.cos(ang), vy + signY * rayLen * 0.6 * Math.sin(ang));
               ctx.stroke();
               accTurn = 0;
             }
@@ -1869,16 +2199,13 @@
         }
       }
 
-      // Trailing-edge recompression wave
       const lastSeg = segs[segs.length - 1];
       const teTurn = 0 - lastSeg.th;
       const teX = box.toX(lastSeg.x1), teY = box.toY(lastSeg.y1);
       if (teTurn > 0.004) {
         const bTe = solveWeakShockBeta(state.M, Math.min(teTurn, 0.35)) || res.mu;
-        ctx.strokeStyle = "rgba(220, 38, 38, 0.78)";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(teX, teY);
+        ctx.strokeStyle = "rgba(220, 38, 38, 0.78)"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(teX, teY);
         ctx.lineTo(teX + rayLen * 0.65 * Math.cos(bTe), teY + signY * rayLen * 0.65 * Math.sin(bTe));
         ctx.stroke();
       } else if (teTurn < -0.004) {
@@ -1889,11 +2216,8 @@
     drawSurfaceWaves(res.upperSegs, true);
     drawSurfaceWaves(res.lowerSegs, false);
 
-    // Subtle Mach indicator on left edge
-    ctx.fillStyle = "#334155";
-    ctx.font = "bold 11px sans-serif";
+    ctx.fillStyle = "#334155"; ctx.font = "bold 11px sans-serif";
     ctx.fillText(`M∞=${state.M.toFixed(1)} →`, cgPad.l + 6, cgPad.t + 16);
-
     ctx.restore();
   }
 
@@ -1914,10 +2238,7 @@
         const x1 = box.toX(s.x1), y1 = box.toY(s.y1);
         const ratio = Math.min(1, Math.abs(s.cp) / maxCp);
 
-        // Colored pressure edge strip
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x1, y1);
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
         if (s.cp > 0.002) {
           ctx.strokeStyle = `rgba(220, 38, 38, ${0.42 + 0.55 * ratio})`;
           ctx.lineWidth = 4.2 + 2.8 * ratio;
@@ -1931,7 +2252,6 @@
         ctx.lineCap = "round";
         ctx.stroke();
 
-        // Horizontal drag arrows (Push on +Cp, Pull on -Cp)
         const shouldArrow = !dense ? Math.abs(s.cp) > 0.004 : (i % 4 === 2 && Math.abs(s.cp) > 0.01);
         if (!shouldArrow) continue;
 
@@ -1940,43 +2260,26 @@
         const len = Math.max(16, Math.min(44, 15 + 22 * Math.sqrt(s.dwDens / refD)));
 
         if (s.cp > 0.002) {
-          // Compression pushes downstream into face (arrow arrives from left pointing right)
-          ctx.strokeStyle = "#dc2626";
-          ctx.lineWidth = 2.0;
-          ctx.beginPath();
-          ctx.moveTo(xm - len, ym);
-          ctx.lineTo(xm - 2, ym);
-          ctx.stroke();
+          ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(xm - len, ym); ctx.lineTo(xm - 2, ym); ctx.stroke();
           drawArrowHead(ctx, xm + 1, ym, 1, 0, 6.5, "#dc2626");
           if (isUpper && !dense && !labeledComp && s.dwContrib > res.dw * 0.08) {
-            ctx.fillStyle = "#b91c1c";
-            ctx.font = "bold 10px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("Push (+Cp)", xm - len * 0.5, ym - 7);
-            ctx.textAlign = "left";
+            ctx.fillStyle = "#b91c1c"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("Push (+Cp)", xm - len * 0.5, ym - 7); ctx.textAlign = "left";
             labeledComp = true;
           }
         } else if (s.cp < -0.002) {
-          // Suction pulls downstream away from rear face (arrow starts near face pointing right)
-          ctx.strokeStyle = "#2563eb";
-          ctx.lineWidth = 2.0;
-          ctx.beginPath();
-          ctx.moveTo(xm, ym);
-          ctx.lineTo(xm + len - 2, ym);
-          ctx.stroke();
+          ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(xm, ym); ctx.lineTo(xm + len - 2, ym); ctx.stroke();
           drawArrowHead(ctx, xm + len + 1, ym, 1, 0, 6.5, "#2563eb");
           if (isUpper && !dense && !labeledExp && s.dwContrib > res.dw * 0.08) {
-            ctx.fillStyle = "#1d4ed8";
-            ctx.font = "bold 10px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("Pull (−Cp)", xm + len * 0.5, ym - 7);
-            ctx.textAlign = "left";
+            ctx.fillStyle = "#1d4ed8"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("Pull (−Cp)", xm + len * 0.5, ym - 7); ctx.textAlign = "left";
             labeledExp = true;
           }
         }
       }
     };
-
     drawFaces(res.upperSegs, true);
     drawFaces(res.lowerSegs, false);
   }
@@ -1986,12 +2289,9 @@
     const { ctx, w, h } = prepCanvas(canvas, 345);
     const box = getCgGeometryBox(w, h);
 
-    ctx.fillStyle = "#fcfdff";
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#fcfdff"; ctx.fillRect(0, 0, w, h);
 
-    // Subtle grid
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
     for (let i = 0; i <= 10; i++) {
       const gx = box.toX(i / 10);
       ctx.beginPath(); ctx.moveTo(gx, cgPad.t); ctx.lineTo(gx, cgPad.t + box.ph); ctx.stroke();
@@ -2003,12 +2303,8 @@
       ctx.beginPath(); ctx.moveTo(cgPad.l, gy); ctx.lineTo(cgPad.l + box.pw, gy); ctx.stroke();
     }
 
-    // Flow streamlines & shocks behind airfoil
-    if (state.cgShowFlow) {
-      drawStreamlinesAndWaves(ctx, box, res);
-    }
+    if (state.cgShowFlow) drawStreamlinesAndWaves(ctx, box, res);
 
-    // Axes labels
     ctx.fillStyle = "#475569"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
     for (const yTick of [-0.10, -0.06, -0.03, 0, 0.03, 0.06, 0.10]) {
       ctx.fillText((yTick > 0 ? "+" : "") + Math.round(yTick * 100) + "%", cgPad.l - 8, box.toY(yTick) + 4);
@@ -2021,20 +2317,14 @@
     ctx.fillText("1.0 (TE)", box.toX(1), h - 12);
     ctx.textAlign = "left";
 
-    // Dashed 6.0% double-wedge reference silhouette
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
     ctx.beginPath();
     ctx.moveTo(box.toX(0), box.toY(0));
     ctx.lineTo(box.toX(0.5), box.toY(0.03));
     ctx.lineTo(box.toX(1), box.toY(0));
     ctx.lineTo(box.toX(0.5), box.toY(-0.03));
-    ctx.closePath();
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
 
-    // Custom airfoil fill + outline
     ctx.beginPath();
     state.cgUpper.forEach((p, idx) => {
       if (idx === 0) ctx.moveTo(box.toX(p.x), box.toY(p.y));
@@ -2050,12 +2340,8 @@
     ctx.lineWidth = state.cgShowPressure ? 1.5 : 2.4;
     ctx.stroke();
 
-    // Red/Blue surface pressure & drag arrows
-    if (state.cgShowPressure) {
-      drawPressureAndDragOverlay(ctx, box, res);
-    }
+    if (state.cgShowPressure) drawPressureAndDragOverlay(ctx, box, res);
 
-    // Drag handles when in Drag Corners mode
     if (state.cgMode === "drag") {
       const drawNode = (p, color, fixed) => {
         const px = box.toX(p.x), py = box.toY(p.y);
@@ -2063,9 +2349,7 @@
         ctx.arc(px, py, fixed ? 4.8 : 6.2, 0, Math.PI * 2);
         ctx.fillStyle = fixed ? "#475569" : color;
         ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8; ctx.stroke();
       };
       state.cgUpper.forEach((p, i) => drawNode(p, "#1d4ed8", i === 0 || i === state.cgUpper.length - 1));
       if (!state.cgSymmetric) {
@@ -2161,7 +2445,6 @@
 
     ctx.fillStyle = "#f8fafc"; ctx.fillRect(pad.l, pad.t, pw, ph);
 
-    // Subtle gridlines
     ctx.strokeStyle = "rgba(100,116,139,0.2)"; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
     for (let i = 1; i <= 4; i++) {
       const gy = pad.t + ph * (1 - i / 4);
@@ -2169,24 +2452,16 @@
     }
     ctx.setLineDash([]);
 
-    // Stacked bars: red compression push (bottom) + blue expansion suction (top)
     const bw = pw / N + 0.5;
     bins.forEach((b, idx) => {
       const bx = pad.l + (idx / N) * pw;
       const y0 = mapY(0);
       const yComp = mapY(b.compD);
       const yTot = mapY(b.compD + b.expD);
-      if (b.compD > 0.1) {
-        ctx.fillStyle = "rgba(220, 38, 38, 0.78)";
-        ctx.fillRect(bx, yComp, bw, y0 - yComp);
-      }
-      if (b.expD > 0.1) {
-        ctx.fillStyle = "rgba(37, 99, 235, 0.78)";
-        ctx.fillRect(bx, yTot, bw, yComp - yTot);
-      }
+      if (b.compD > 0.1) { ctx.fillStyle = "rgba(220, 38, 38, 0.78)"; ctx.fillRect(bx, yComp, bw, y0 - yComp); }
+      if (b.expD > 0.1) { ctx.fillStyle = "rgba(37, 99, 235, 0.78)"; ctx.fillRect(bx, yTot, bw, yComp - yTot); }
     });
 
-    // Uniform 6.0% double-wedge reference line
     const refY = mapY(res.refWedge.dw);
     ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
     ctx.beginPath(); ctx.moveTo(pad.l, refY); ctx.lineTo(pad.l + pw, refY); ctx.stroke();
@@ -2194,12 +2469,10 @@
     ctx.fillStyle = "#1e293b"; ctx.font = "bold 10px sans-serif";
     ctx.fillText(`6.0% Ref: ${Math.round(res.refWedge.dw)} N/m`, pad.l + 6, Math.max(pad.t + 12, refY - 5));
 
-    // Axes border
     ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph);
-    ctx.lineTo(pad.l + pw, pad.t + ph);
-    ctx.stroke();
+    ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
 
     ctx.fillStyle = "#475569"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "right";
     for (let i = 0; i <= 4; i++) {
@@ -2318,11 +2591,7 @@
       });
     }
 
-    if (hit) {
-      cgDrag = hit;
-      cgCanvas.classList.add("dragging");
-      return;
-    }
+    if (hit) { cgDrag = hit; cgCanvas.classList.add("dragging"); return; }
 
     const fx = box.fromX(pos.x);
     const fy = box.fromY(pos.y);
@@ -2371,9 +2640,7 @@
     if (!cgDrag) return;
     const arr = cgDrag.surface === "upper" ? state.cgUpper : state.cgLower;
     const i = cgDrag.idx;
-    const minX = arr[i - 1].x + 0.02;
-    const maxX = arr[i + 1].x - 0.02;
-    arr[i].x = Math.max(minX, Math.min(maxX, box.fromX(pos.x)));
+    arr[i].x = Math.max(arr[i - 1].x + 0.02, Math.min(arr[i + 1].x - 0.02, box.fromX(pos.x)));
     let ny = Math.max(-CG_YMAX + 0.01, Math.min(CG_YMAX - 0.01, box.fromY(pos.y)));
     if (state.cgSymmetric) ny = Math.max(0.002, ny);
     arr[i].y = ny;
@@ -2493,12 +2760,9 @@
   }
 
   // ================ EVENT BINDINGS ================
-  document.getElementById("simTc").addEventListener("input", (e) => {
-    state.tc = parseFloat(e.target.value); renderSimulator();
-  });
+  document.getElementById("simTc").addEventListener("input", (e) => { state.tc = parseFloat(e.target.value); renderSimulator(); });
   document.getElementById("simTcNum").addEventListener("change", (e) => {
-    const v = Math.max(1, Math.min(15, parseFloat(e.target.value) || 6.0));
-    state.tc = Math.round(v * 10) / 10;
+    state.tc = Math.round(Math.max(1, Math.min(15, parseFloat(e.target.value) || 6.0)) * 10) / 10;
     renderSimulator();
   });
   document.querySelectorAll("[data-set-tc]").forEach((btn) => {
@@ -2555,6 +2819,14 @@
     state.cgShowPressure = e.target.checked;
     renderCustomGeometry();
   });
+  document.getElementById("cgPmSurfUpper").addEventListener("click", () => {
+    state.cgPmSurface = "upper";
+    renderCustomGeometry();
+  });
+  document.getElementById("cgPmSurfLower").addEventListener("click", () => {
+    state.cgPmSurface = "lower";
+    renderCustomGeometry();
+  });
 
   document.getElementById("cgNormalizeBtn").addEventListener("click", () => {
     let maxT = 0;
@@ -2600,8 +2872,12 @@
 
   document.getElementById("cgCopyBtn").addEventListener("click", (e) => {
     const cr = analyzeCustom(state.cgUpper, state.cgLower, state.M, state.alpha, state.altKm, state.chord);
+    const sePart = cr.seValid ? ` | Exact SE D'w=${cr.seDw.toFixed(1)} N/m` : " | Exact SE=Detached/Subsonic";
+    const machSeq = cr.seUpper.regions.length <= 6
+      ? `M1=${state.M.toFixed(2)}` + cr.seUpper.regions.map((r, i) => r.M !== null ? `->M${i + 2}=${r.M.toFixed(2)}` : "->Det").join("")
+      : `M1=${state.M.toFixed(2)}->M_nose=${cr.seUpper.regions[0].M?.toFixed(2) ?? "Det"}->M_TE=${cr.seUpper.regions[cr.seUpper.regions.length - 1].M?.toFixed(2) ?? "Det"}`;
     const compPct = cr.dw > 0.05 ? Math.round((cr.compDw / cr.dw) * 100) : 0;
-    const text = `Custom Geometry @ M=${state.M.toFixed(2)}, α=${state.alpha.toFixed(1)}°, ${state.altKm.toFixed(1)} km, c=${state.chord.toFixed(1)} m | max t/c=${cr.maxTcPct.toFixed(1)}% at ${(cr.peakX * 100).toFixed(0)}% chord | D'w=${cr.dw.toFixed(1)} N/m (${cr.diffPct >= 0 ? "+" : ""}${cr.diffPct.toFixed(1)}% vs 6% wedge) | Drag split: ${compPct}% front push / ${100 - compPct}% rear suction | Stiffness=${cr.stiffPct.toFixed(1)}% of 8%`;
+    const text = `Custom Geometry @ M=${state.M.toFixed(2)}, α=${state.alpha.toFixed(1)}°, ${state.altKm.toFixed(1)} km, c=${state.chord.toFixed(1)} m | max t/c=${cr.maxTcPct.toFixed(1)}% at ${(cr.peakX * 100).toFixed(0)}% | Lin D'w=${cr.dw.toFixed(1)} N/m (${cr.diffPct >= 0 ? "+" : ""}${cr.diffPct.toFixed(1)}% vs 6% wedge)${sePart} | Split: ${compPct}% push/${100 - compPct}% suction | P-M Upper: ${machSeq}`;
     navigator.clipboard?.writeText(text).catch(() => {});
     const btn = e.currentTarget;
     btn.textContent = "✓ Copied";

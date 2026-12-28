@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Supersonic Wave Drag Lab — 2D Airfoil &amp; Custom Geometry Study</title>
+<title>Supersonic Wave Drag Lab — Custom Geometry &amp; Drag Formation</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4ed8'/%3E%3Cpolygon points='4,16 16,10 28,16 16,22' fill='%23ffffff'/%3E%3C/svg%3E" />
 <style>
   :root {
@@ -26,6 +26,7 @@
     --amber-soft: #fef3c7;
     --amber-border: #fcd34d;
     --red: #b91c1c;
+    --red-fill: #dc2626;
     --red-soft: #fee2e2;
     --red-border: #fca5a5;
     --radius: 12px;
@@ -51,6 +52,7 @@
     --green-soft: #d1fae5;
     --green-border: #005c2e;
     --red: #990000;
+    --red-fill: #b91c1c;
     --red-soft: #ffe4e6;
     --red-border: #990000;
   }
@@ -100,11 +102,7 @@
     font-size: 0.78rem;
     color: var(--ink-muted);
   }
-  .utility-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
+  .utility-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   .util-btn {
     border: 1px solid var(--border);
     background: var(--surface);
@@ -144,27 +142,11 @@
     text-decoration: none;
     color: inherit;
   }
-  .brand-icon {
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-  }
-  .brand-title {
-    font-size: 0.98rem;
-    font-weight: 700;
-    line-height: 1.15;
-  }
-  .brand-sub {
-    font-size: 0.74rem;
-    color: var(--ink-muted);
-  }
+  .brand-icon { width: 34px; height: 34px; flex-shrink: 0; }
+  .brand-title { font-size: 0.98rem; font-weight: 700; line-height: 1.15; }
+  .brand-sub { font-size: 0.74rem; color: var(--ink-muted); }
 
-  nav.nav-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    align-items: center;
-  }
+  nav.nav-tabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
   .nav-tab {
     border: 1px solid transparent;
     background: transparent;
@@ -189,11 +171,7 @@
     background: rgba(220, 252, 231, 0.55);
   }
 
-  main {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 24px 20px 56px;
-  }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 56px; }
 
   .tab-panel { display: none; }
   .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
@@ -217,18 +195,9 @@
     line-height: 1.2;
     letter-spacing: -0.02em;
   }
-  h2 {
-    font-size: clamp(1.25rem, 2.2vw, 1.55rem);
-    margin: 0 0 8px;
-    line-height: 1.25;
-  }
+  h2 { font-size: clamp(1.25rem, 2.2vw, 1.55rem); margin: 0 0 8px; line-height: 1.25; }
   h3 { font-size: 1rem; margin: 0 0 6px; }
-  .lead {
-    color: var(--ink-secondary);
-    max-width: 72ch;
-    margin: 0 0 20px;
-    font-size: 0.96rem;
-  }
+  .lead { color: var(--ink-secondary); max-width: 74ch; margin: 0 0 20px; font-size: 0.96rem; }
 
   .card {
     background: var(--surface);
@@ -244,40 +213,14 @@
     padding: 12px 14px;
   }
 
-  .grid-3 {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .grid-4 {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .sim-layout {
-    display: grid;
-    grid-template-columns: 330px minmax(0, 1fr);
-    gap: 16px;
-    align-items: start;
-  }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .sim-layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; align-items: start; }
 
-  .verdict-card {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+  .verdict-card { display: flex; flex-direction: column; gap: 8px; }
   .verdict-card.recommended { border-color: var(--green-border); background: #f8fdf9; }
-  .verdict-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
+  .verdict-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .verdict-head h3 { font-size: 1rem; margin: 0; }
   .kv-row {
     display: flex;
@@ -327,17 +270,8 @@
   .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); color: #fff; }
   .btn-green { background: var(--green-fill); border-color: var(--green-fill); color: #fff; }
   .btn-green:hover { background: var(--green); border-color: var(--green); color: #fff; }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-chip.active {
-    background: var(--green-fill);
-    border-color: var(--green-fill);
-    color: #fff;
-  }
-  .btn-mode.active {
-    background: var(--blue);
-    border-color: var(--blue);
-    color: #fff;
-  }
+  .btn-chip.active { background: var(--green-fill); border-color: var(--green-fill); color: #fff; }
+  .btn-mode.active { background: var(--blue); border-color: var(--blue); color: #fff; }
 
   .control-group { margin-bottom: 14px; }
   .control-label {
@@ -357,12 +291,7 @@
     border-radius: 6px;
     font-size: 0.78rem;
   }
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--blue);
-    cursor: pointer;
-    height: 22px;
-  }
+  input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; height: 22px; }
   input[type="number"] {
     width: 74px;
     padding: 4px 6px;
@@ -373,13 +302,7 @@
     color: var(--ink);
     background: var(--surface);
   }
-  .range-ends {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.7rem;
-    color: var(--ink-muted);
-    margin-top: -2px;
-  }
+  .range-ends { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--ink-muted); margin-top: -2px; }
 
   .metric-card {
     background: var(--surface-alt);
@@ -388,12 +311,7 @@
     padding: 10px 12px;
   }
   .metric-card .m-label { font-size: 0.72rem; color: var(--ink-muted); font-weight: 600; }
-  .metric-card .m-val {
-    font-size: 1.15rem;
-    font-weight: 800;
-    margin-top: 2px;
-    font-variant-numeric: tabular-nums;
-  }
+  .metric-card .m-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
   .metric-card .m-sub { font-size: 0.72rem; color: var(--ink-secondary); margin-top: 2px; }
 
   .canvas-wrap {
@@ -404,18 +322,10 @@
     background: #fcfdff;
     overflow: hidden;
   }
-  canvas {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  #customCanvas {
-    cursor: crosshair;
-    touch-action: none;
-  }
+  canvas { display: block; width: 100%; height: auto; }
+  #customCanvas { cursor: crosshair; touch-action: none; }
   #customCanvas.mode-drag { cursor: grab; }
   #customCanvas.mode-drag.dragging { cursor: grabbing; }
-  #optTradeCanvas, #optScoreCanvas { cursor: pointer; }
 
   .chart-header {
     display: flex;
@@ -426,44 +336,58 @@
     margin-bottom: 8px;
   }
   .chart-header h3 { margin: 0; font-size: 0.92rem; }
-  .legend {
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.72rem; color: var(--ink-muted); }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .swatch-line { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  /* Drag Formation Stacked Bar Card */
+  .formation-card {
+    background: linear-gradient(135deg, #fffafa 0%, #f8fbff 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .formation-head {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-  }
-  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
-  .swatch {
-    width: 11px;
-    height: 11px;
-    border-radius: 3px;
-    display: inline-block;
-  }
-  .swatch-line {
-    width: 16px;
-    height: 3px;
-    border-radius: 2px;
-    display: inline-block;
-  }
-
-  .opt-banner {
-    background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
-    border: 1px solid var(--green-border);
-    border-radius: var(--radius);
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
   }
-  .opt-big {
-    font-size: 2.3rem;
-    font-weight: 800;
-    color: var(--green);
-    line-height: 1.05;
+  .formation-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.84rem;
     font-variant-numeric: tabular-nums;
   }
+  .stacked-bar {
+    display: flex;
+    width: 100%;
+    height: 18px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #e2e8f0;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+  }
+  .bar-comp {
+    background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%);
+    transition: width 0.2s ease;
+  }
+  .bar-exp {
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+    transition: width 0.2s ease;
+  }
+  .story-text {
+    margin: 10px 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.5;
+  }
+
   .formula-bar {
     font-size: 0.8rem;
     color: var(--ink-secondary);
@@ -471,73 +395,23 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: 10px 14px;
-    margin: 14px 0 10px;
+    margin: 10px 0 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     overflow-x: auto;
   }
-  .zone-summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-
-  .alert {
-    padding: 10px 14px;
-    border-radius: var(--radius-sm);
-    font-size: 0.83rem;
-    border: 1px solid;
-    margin-bottom: 12px;
-  }
-  .alert-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
-  .alert-red { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
-  .alert-blue { background: var(--blue-soft); border-color: rgba(29,78,216,0.28); color: var(--blue); }
 
   .table-wrap { overflow-x: auto; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.83rem;
-    font-variant-numeric: tabular-nums;
-  }
-  th, td {
-    text-align: left;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: middle;
-  }
-  th {
-    background: var(--surface-alt);
-    color: var(--ink-secondary);
-    font-weight: 700;
-    font-size: 0.77rem;
-    white-space: nowrap;
-  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { background: var(--surface-alt); color: var(--ink-secondary); font-weight: 700; font-size: 0.77rem; white-space: nowrap; }
   tr.row-highlight { background: rgba(220, 252, 231, 0.35); }
   tr.row-custom { background: rgba(219, 234, 254, 0.3); }
 
-  .proof-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin-top: 12px;
-  }
-  .proof-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 14px;
-  }
+  .proof-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+  .proof-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; }
   .proof-val { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
 
-  .toolbar-inline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 12px;
-  }
+  .toolbar-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
   .checkbox-pill {
     display: inline-flex;
     align-items: center;
@@ -614,14 +488,13 @@
     </svg>
     <div>
       <div class="brand-title">Supersonic Wave Drag Lab</div>
-      <div class="brand-sub">2D Double-Wedge &amp; Custom Geometry Explorer</div>
+      <div class="brand-sub">Explore Geometry Changes &amp; Live Drag Formation</div>
     </div>
   </a>
   <nav class="nav-tabs" aria-label="Main sections">
     <button type="button" class="nav-tab active" data-tab="overview">Overview</button>
     <button type="button" class="nav-tab" data-tab="simulator">Simulator</button>
     <button type="button" class="nav-tab highlight-tab" data-tab="custom">Custom Geometry</button>
-    <button type="button" class="nav-tab" data-tab="optimizer">Best Thickness Finder</button>
     <button type="button" class="nav-tab" data-tab="compare">Compare Table</button>
     <button type="button" class="nav-tab" data-tab="verification">Verification &amp; Method</button>
     <button type="button" class="nav-tab" data-tab="references">Literature &amp; References</button>
@@ -631,24 +504,24 @@
 <main id="main-content">
   <!-- ===================== TAB 1: OVERVIEW ===================== -->
   <section id="tab-overview" class="tab-panel active" aria-labelledby="ov-heading">
-    <span class="eyebrow">Interactive Aerospace Engineering Explorer</span>
-    <h1 id="ov-heading">Geometry Changes &amp; 2D Symmetric Double-Wedge Airfoil Lab</h1>
+    <span class="eyebrow">Topic A12 · Interactive Aerospace Engineering Lab</span>
+    <h1 id="ov-heading">Explore Geometry Changes to Reduce Supersonic Wave Drag</h1>
     <p class="lead">
-      Explore continuous thickness-to-chord ratios from <strong>1.0% to 15.0%</strong>—or draw and reshape your own airfoil in real time—at
+      Draw or build any 2D supersonic airfoil and watch <strong>how wave drag actually forms</strong>—oblique shock compression pushing back on front faces,
+      expansion suction pulling back on rear faces, and zero drag on flat midsections. Anchored to a verified <strong>6.0% symmetric double-wedge</strong> baseline at
       <strong>M<sub>&infin;</sub> = 2.0</strong>, <strong>&alpha; = 0&deg;</strong>, and <strong>15 km ISA altitude</strong>
-      (P<sub>&infin;</sub> = 12,111 Pa, &gamma; = 1.4, q<sub>&infin;</sub> = 33,910.8 Pa) to see why <strong>6.0% symmetric double-wedge</strong>
-      balances low wave drag against structural wing stiffness and outperforms shifted-peak or curved geometries at equal thickness.
+      (P<sub>&infin;</sub> = 12,111 Pa, &gamma; = 1.4, q<sub>&infin;</sub> = 33,910.8 Pa).
     </p>
 
     <div class="grid-3">
       <div class="card verdict-card recommended">
         <div class="verdict-head">
           <h3>6.0% Cuts Drag by 43.6%</h3>
-          <span class="badge badge-green">Recommended</span>
+          <span class="badge badge-green">Control Baseline</span>
         </div>
         <div class="kv-row"><span>8.0% Baseline D&prime;<sub>w</sub></span><strong id="ovDrag8">499.1 N/m</strong></div>
         <div class="kv-row"><span>6.0% Study Pick D&prime;<sub>w</sub></span><strong id="ovDrag6">281.3 N/m</strong></div>
-        <div class="kv-row"><span>Savings vs. Baseline</span><strong class="text-green" id="ovSavings">-217.8 N/m</strong></div>
+        <div class="kv-row"><span>Savings vs. 8.0%</span><strong class="text-green" id="ovSavings">-217.8 N/m</strong></div>
       </div>
 
       <div class="card verdict-card">
@@ -673,25 +546,25 @@
     </div>
 
     <div class="btn-row">
-      <button type="button" class="btn btn-primary" data-tab-link="simulator">Explore Continuous Thickness (1%–15%) &rarr;</button>
-      <button type="button" class="btn btn-green" data-tab-link="custom">Draw &amp; Test Custom Geometry &rarr;</button>
-      <button type="button" class="btn" data-tab-link="optimizer">Find Best Thickness for Your Mission &rarr;</button>
+      <button type="button" class="btn btn-green" data-tab-link="custom">Draw Airfoil &amp; See How Drag Forms &rarr;</button>
+      <button type="button" class="btn btn-primary" data-tab-link="simulator">Double-Wedge Baseline Solver (1%–15%) &rarr;</button>
+      <button type="button" class="btn" data-tab-link="compare">Open Side-by-Side Compare Table &rarr;</button>
     </div>
 
     <div class="card mt-16 advanced-only">
-      <h3>What You Can Test Live</h3>
+      <h3>What You Can Explore Live</h3>
       <div class="grid-3 mt-12">
         <div class="card-muted">
-          <strong>1. Thickness Scaling</strong>
-          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Slide t/c continuously from 1% to 15% and vary Mach number, angle of attack, altitude, and chord length.</p>
+          <strong>1. Custom Geometry &amp; Flow</strong>
+          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Sketch freehand or drag corners to see live streamlines, oblique shocks, expansion fans, and detached bow-shock warnings.</p>
         </div>
         <div class="card-muted">
-          <strong>2. Live Geometry Change</strong>
-          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Sketch freehand or drag airfoil corners directly on canvas to compare peak shifts, flat centers, and curved arcs at equal 6.0% thickness.</p>
+          <strong>2. How Drag Forms</strong>
+          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Watch red front compression push and blue rear expansion suction combine into total wave drag—plus exact drag buildup along the chord.</p>
         </div>
         <div class="card-muted">
-          <strong>3. Mission Optimization</strong>
-          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Shift priority weights between wave drag and bending stiffness with live green safe and red blocked guardrail zones.</p>
+          <strong>3. Verified Baseline Scaling</strong>
+          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Vary double-wedge thickness (1%–15%), Mach number, angle of attack, altitude, and chord length against hand-verified math.</p>
         </div>
       </div>
     </div>
@@ -699,10 +572,10 @@
 
   <!-- ===================== TAB 2: SIMULATOR ===================== -->
   <section id="tab-simulator" class="tab-panel" aria-labelledby="sim-heading">
-    <span class="eyebrow">Parametric Double-Wedge Solver</span>
+    <span class="eyebrow">Parametric Double-Wedge Control Baseline</span>
     <h2 id="sim-heading">Interactive Supersonic Wave Drag &amp; Shock Visualizer</h2>
     <p class="lead">
-      Slide or type any thickness value from 1.0% to 15.0% to inspect live oblique shock angles, expansion fans, surface pressure coefficients, wave drag, and bending stiffness.
+      Slide or type any thickness value from 1.0% to 15.0% to inspect live oblique shock angles, expansion fans, surface pressure coefficients, wave drag, and bending stiffness. Changes to Mach, &alpha;, chord, and altitude sync automatically into <strong>Custom Geometry</strong>.
     </p>
 
     <div class="sim-layout">
@@ -836,13 +709,14 @@
     </div>
   </section>
 
-  <!-- ===================== TAB 3: CUSTOM GEOMETRY SANDBOX ===================== -->
+  <!-- ===================== TAB 3: CUSTOM GEOMETRY & DRAG FORMATION ===================== -->
   <section id="tab-custom" class="tab-panel" aria-labelledby="cg-heading">
-    <span class="eyebrow">Geometry-Change Sandbox</span>
-    <h2 id="cg-heading">Draw &amp; Test Any Supersonic Airfoil Geometry</h2>
+    <span class="eyebrow">Geometry-Change &amp; Drag Formation Sandbox</span>
+    <h2 id="cg-heading">Build or Draw Any Airfoil — Watch How Wave Drag Forms</h2>
     <p class="lead">
-      Demonstrate how <strong>peak position, curvature, and flat mid-sections</strong> change supersonic wave drag—even at the exact same 6.0% thickness.
-      Sketch freehand with your mouse/touch or drag corner nodes directly. Synced live to Simulator flight conditions (<span id="cgSyncBadge">M = 2.00, &alpha; = 0.0&deg;, 15.0 km, c = 1.0 m</span>).
+      Drag corners or draw freehand to see <strong>live streamlines, shocks, expansion fans, and where drag builds up</strong> across your shape.
+      Red faces show <strong>high-pressure compression pushing back</strong>; blue faces show <strong>low-pressure suction pulling back</strong>; flat midsections create nearly zero drag.
+      Synced to Simulator flight conditions (<span id="cgSyncBadge">M = 2.00, &alpha; = 0.0&deg;, 15.0 km, c = 1.0 m</span>).
     </p>
 
     <div class="card mb-12">
@@ -855,16 +729,24 @@
         <button type="button" class="btn btn-sm btn-chip" data-cg-preset="hex">Hexagonal / Flat-Mid (40%)</button>
       </div>
 
-      <div class="toolbar-inline" style="margin-bottom:10px;">
+      <div class="toolbar-inline" style="margin-bottom:8px;">
         <button type="button" class="btn btn-sm btn-mode active" id="cgModeDrag">Drag Corners</button>
         <button type="button" class="btn btn-sm btn-mode" id="cgModeDraw">Draw Freehand</button>
         <label class="checkbox-pill">
           <input type="checkbox" id="cgSymmetric" checked />
           Symmetric Mirror
         </label>
+        <label class="checkbox-pill">
+          <input type="checkbox" id="cgShowFlow" checked />
+          Show Flow &amp; Waves
+        </label>
+        <label class="checkbox-pill">
+          <input type="checkbox" id="cgShowPressure" checked />
+          Show Pressure &amp; Drag
+        </label>
         <button type="button" class="btn btn-sm" id="cgNormalizeBtn">Normalize to 6.0% t/c</button>
         <button type="button" class="btn btn-sm" id="cgClearBtn">Reset to 6.0% Wedge</button>
-        <button type="button" class="btn btn-sm btn-green" id="cgPinBtn">+ Pin Shape to Compare Table</button>
+        <button type="button" class="btn btn-sm btn-green" id="cgPinBtn">+ Pin to Compare Table</button>
         <button type="button" class="btn btn-sm" id="cgCopyBtn">Copy Results</button>
       </div>
 
@@ -873,21 +755,40 @@
       </div>
 
       <div class="canvas-wrap">
-        <canvas id="customCanvas" width="1100" height="340"></canvas>
+        <canvas id="customCanvas" width="1100" height="350"></canvas>
       </div>
       <div class="legend" style="margin-top:8px;">
-        <span class="legend-item"><span class="swatch-line" style="background:#1d4ed8;"></span>Your Custom Geometry</span>
-        <span class="legend-item"><span class="swatch-line" style="background:#94a3b8;border-top:2px dashed #64748b;height:0;"></span>6.0% Double-Wedge Reference</span>
-        <span class="legend-item"><span class="swatch-line" style="background:#dc2626;"></span>Estimated Nose Shock / Steep Slope</span>
-        <span class="legend-item"><span class="swatch" style="background:rgba(29,78,216,0.12);border:1px solid #1d4ed8;"></span>Cross-Section (Vertical scale exaggerated for editing)</span>
+        <span class="legend-item"><span class="swatch-line" style="background:#dc2626;"></span>Oblique Shock / Compression Push (+C<sub>p</sub>)</span>
+        <span class="legend-item"><span class="swatch-line" style="background:#2563eb;"></span>Expansion Fan / Suction Pull (&minus;C<sub>p</sub>)</span>
+        <span class="legend-item"><span class="swatch-line" style="background:#64748b;"></span>Illustrative Streamlines / Flat Neutral Surface</span>
+        <span class="legend-item"><span class="swatch-line" style="background:#94a3b8;border-top:2px dashed #64748b;height:0;"></span>6.0% Double-Wedge Ref.</span>
+      </div>
+      <div class="text-muted" style="font-size:0.72rem;margin-top:5px;">
+        Illustrative linearized flow streamlines &amp; shock positions show how your shape deflects supersonic air and creates pressure drag (quantitative drag uses the linearized surface-slope integral, not full Euler/CFD).
       </div>
     </div>
 
     <div id="cgStatus" class="mb-12"></div>
 
+    <!-- LIVE HOW DRAG FORMS HERE CARD -->
+    <div class="formation-card mb-12">
+      <div class="formation-head">
+        <strong style="font-size:0.94rem;">How Wave Drag Forms on This Shape</strong>
+        <div class="formation-values">
+          <span class="text-red"><strong>Compression Push (+C<sub>p</sub>):</strong> <span id="cgCompVal">140.7 N/m (50%)</span></span>
+          <span class="text-blue"><strong>Expansion Suction (&minus;C<sub>p</sub>):</strong> <span id="cgExpVal">140.7 N/m (50%)</span></span>
+        </div>
+      </div>
+      <div class="stacked-bar" aria-label="Drag contribution split">
+        <div id="cgBarComp" class="bar-comp" style="width:50%;"></div>
+        <div id="cgBarExp" class="bar-exp" style="width:50%;"></div>
+      </div>
+      <p id="cgStory" class="story-text"></p>
+    </div>
+
     <div class="grid-4 mb-12">
       <div class="metric-card">
-        <div class="m-label">Wave Drag Force (D&prime;<sub>w</sub>)</div>
+        <div class="m-label">Total Wave Drag (D&prime;<sub>w</sub>)</div>
         <div class="m-val text-blue" id="cgDw">281.3 N/m</div>
         <div class="m-sub" id="cgDwDiff">0.0% vs 6.0% Double Wedge</div>
       </div>
@@ -908,17 +809,33 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="chart-header">
-        <h3>Live C<sub>p</sub>(x/c) Comparison: Custom Shape vs. 6.0% Double Wedge</h3>
-        <div class="legend">
-          <span class="legend-item"><span class="swatch-line" style="background:#dc2626;"></span>Custom Upper</span>
-          <span class="legend-item"><span class="swatch-line" style="background:#2563eb;"></span>Custom Lower</span>
-          <span class="legend-item"><span class="swatch-line" style="background:#64748b;border-top:2px dashed #64748b;height:0;"></span>6.0% Double-Wedge Ref.</span>
+    <div class="grid-2">
+      <div class="card">
+        <div class="chart-header">
+          <h3>1. Surface Pressure C<sub>p</sub>(x/c) vs. 6.0% Wedge</h3>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch-line" style="background:#dc2626;"></span>Upper</span>
+            <span class="legend-item"><span class="swatch-line" style="background:#2563eb;"></span>Lower</span>
+            <span class="legend-item"><span class="swatch-line" style="background:#64748b;border-top:2px dashed #64748b;height:0;"></span>6.0% Ref.</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="customCpCanvas" width="540" height="250"></canvas>
         </div>
       </div>
-      <div class="canvas-wrap">
-        <canvas id="customCpCanvas" width="1100" height="250"></canvas>
+
+      <div class="card">
+        <div class="chart-header">
+          <h3>2. Where Drag Builds Up Along Chord (dD&prime;<sub>w</sub>/dx)</h3>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:rgba(220,38,38,0.8);"></span>Push (+C<sub>p</sub>)</span>
+            <span class="legend-item"><span class="swatch" style="background:rgba(37,99,235,0.8);"></span>Pull (&minus;C<sub>p</sub>)</span>
+            <span class="legend-item"><span class="swatch-line" style="background:#475569;border-top:2px dashed #475569;height:0;"></span>6.0% Uniform</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="customDragCanvas" width="540" height="250"></canvas>
+        </div>
       </div>
     </div>
 
@@ -927,115 +844,13 @@
       <p style="font-size:0.86rem;color:var(--ink-secondary);margin:4px 0 0;">
         In linearized supersonic theory, wave drag depends on the <strong>integral of surface slope squared</strong>:
         C<sub>dw</sub> = (2 / &radic;(M&sup2;&minus;1)) &int;[(&theta;<sub>u</sub>)&sup2; + (&theta;<sub>l</sub>)&sup2;] d(x/c).
-        At a fixed maximum thickness, the <strong>symmetric 50% double wedge</strong> minimizes that integral because its front and rear ramps share the smallest uniform slope.
-        Moving the peak forward to 30% or aft to 70% creates one steeper ramp (~<strong>+19% drag</strong>), a smooth parabolic biconvex curve increases drag by ~<strong>+33%</strong>,
-        and a 40% flat-midsection hexagon forces even steeper nose/tail ramps (~<strong>+66% drag</strong>) while providing substantially more internal fuel volume and bending stiffness.
+        Notice the flip: at a <strong>fixed maximum thickness (t/c)</strong>, the symmetric 50% double wedge wins because its ramps share the smallest uniform slope;
+        at a <strong>fixed internal cross-sectional area</strong> (for fuel volume or spar space), a smooth parabolic biconvex arc actually produces lower wave drag (~25% less in linear theory) because it holds more area for a slightly thinner max t/c.
       </p>
     </div>
   </section>
 
-  <!-- ===================== TAB 4: BEST THICKNESS FINDER ===================== -->
-  <section id="tab-optimizer" class="tab-panel" aria-labelledby="opt-heading">
-    <span class="eyebrow">Core Decision Tool</span>
-    <h2 id="opt-heading">Find the Best Thickness for Your Mission Priorities</h2>
-    <p class="lead">
-      Adjust how much you care about <strong>low wave drag</strong> versus <strong>high bending stiffness</strong>, and optionally set minimum stiffness or maximum drag guardrails. Click or drag directly on either chart to test any thickness live.
-    </p>
-
-    <div class="grid-2" style="grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch;">
-      <div class="card">
-        <div class="control-group">
-          <div class="control-label">
-            <label for="optWeight">Mission Priority Weight (Drag vs. Stiffness)</label>
-            <span class="control-val" id="optWeightBadge">60% Drag / 40% Stiffness</span>
-          </div>
-          <input type="range" id="optWeight" min="10" max="95" step="1" value="60" />
-          <div class="range-ends"><span>10% Drag (Rigid Wing)</span><span>60% (Balanced)</span><span>95% Drag (Lowest Drag)</span></div>
-          <div class="btn-row" style="margin-top:8px;gap:6px;">
-            <button type="button" class="btn btn-sm" id="optPresetCargo">Heavy Cargo / Rigid (30%)</button>
-            <button type="button" class="btn btn-sm btn-green" id="optPresetBalanced">Balanced Cruise (60%)</button>
-            <button type="button" class="btn btn-sm" id="optPresetLowDrag">Ultra-Low Drag Demo (85%)</button>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:12px;">
-          <div class="control-group" style="margin-bottom:0;">
-            <div class="control-label">
-              <label for="optMinStiff">Min Stiffness Guardrail</label>
-              <span class="control-val" id="optMinStiffVal">Off (0%)</span>
-            </div>
-            <input type="range" id="optMinStiff" min="0" max="90" step="5" value="0" />
-          </div>
-          <div class="control-group" style="margin-bottom:0;">
-            <div class="control-label">
-              <label for="optMaxDrag">Max Drag Guardrail (N/m)</label>
-              <span class="control-val" id="optMaxDragVal">Off</span>
-            </div>
-            <input type="range" id="optMaxDrag" min="0" max="1500" step="25" value="0" />
-          </div>
-        </div>
-      </div>
-
-      <div class="opt-banner" id="optBestCard">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.05em;color:var(--green);">RECOMMENDED BEST THICKNESS</span>
-          <span class="badge badge-green" id="optBestScore">Fit Score: 100 / 100</span>
-        </div>
-        <div class="opt-big" id="optBestTc">6.0%</div>
-        <div style="font-size:0.86rem;color:var(--ink-secondary);font-variant-numeric:tabular-nums;" id="optBestStats">
-          Drag: 281.3 N/m · Stiffness vs 8%: 42.2%
-        </div>
-        <button type="button" class="btn btn-green" id="optLoadBtn" style="width:100%;">Load Optimal t/c into Simulator &uarr;</button>
-        <div style="font-size:0.76rem;color:var(--green);text-align:center;" id="optBestNote">
-          Your 6.0% scores 100/100 — right at the peak!
-        </div>
-      </div>
-    </div>
-
-    <div id="optWarning" class="alert alert-amber mt-12" style="display:none;"></div>
-
-    <div class="formula-bar">
-      Transparent Trade-Off Formula: Cost(&tau;) = w<sub>D</sub> &middot; (&tau; / 0.06)&sup2; + (1 &minus; w<sub>D</sub>) &middot; (0.06 / &tau;)&sup3;
-      &nbsp;|&nbsp; Fit Score(&tau;) = 100 &middot; (min<sub>valid</sub> Cost / Cost(&tau;))
-      &nbsp;|&nbsp; (evaluated from 1.0% to 15.0% t/c)
-    </div>
-
-    <div id="optZoneSummary" class="zone-summary"></div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="chart-header">
-          <h3>1. Aero-Structural Trade-Off Curve (Click/Drag to Select t/c)</h3>
-          <div class="legend">
-            <span class="legend-item"><span class="swatch-line" style="background:#1d4ed8;"></span>Wave Drag (Left axis)</span>
-            <span class="legend-item"><span class="swatch-line" style="background:#059669;"></span>Stiffness (Right axis)</span>
-            <span class="legend-item"><span class="swatch" style="background:rgba(5,150,105,0.18);border:1px solid #10b981;"></span>Safe Zone</span>
-            <span class="legend-item"><span class="swatch" style="background:rgba(220,38,38,0.18);border:1px solid #ef4444;"></span>Blocked</span>
-          </div>
-        </div>
-        <div class="canvas-wrap">
-          <canvas id="optTradeCanvas" width="540" height="295"></canvas>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="chart-header">
-          <h3>2. Overall &ldquo;Best Thickness&rdquo; Fit Score (Click/Drag to Select t/c)</h3>
-          <div class="legend">
-            <span class="legend-item"><span class="swatch" style="background:#059669;"></span>Optimal Peak</span>
-            <span class="legend-item"><span class="swatch" style="background:#1d4ed8;"></span>Your t/c</span>
-            <span class="legend-item"><span class="swatch" style="background:rgba(5,150,105,0.18);border:1px solid #10b981;"></span>Safe Zone</span>
-            <span class="legend-item"><span class="swatch" style="background:rgba(220,38,38,0.18);border:1px solid #ef4444;"></span>Blocked</span>
-          </div>
-        </div>
-        <div class="canvas-wrap">
-          <canvas id="optScoreCanvas" width="540" height="295"></canvas>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== TAB 5: COMPARE TABLE ===================== -->
+  <!-- ===================== TAB 4: COMPARE TABLE ===================== -->
   <section id="tab-compare" class="tab-panel" aria-labelledby="cmp-heading">
     <span class="eyebrow">Side-by-Side Matrix</span>
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:12px;">
@@ -1071,7 +886,7 @@
     </div>
   </section>
 
-  <!-- ===================== TAB 6: VERIFICATION & METHOD ===================== -->
+  <!-- ===================== TAB 5: VERIFICATION & METHOD ===================== -->
   <section id="tab-verification" class="tab-panel" aria-labelledby="ver-heading">
     <span class="eyebrow">Quality Assurance</span>
     <h2 id="ver-heading">Verification Proof &amp; Physical Limitations</h2>
@@ -1105,12 +920,15 @@
 
     <div class="card mt-16">
       <h3>Governing Equations Used Across Tabs</h3>
-      <div class="formula-bar" style="margin:8px 0 0;">
+      <div class="formula-bar">
         Double Wedge (symmetric, &alpha; = 0&deg;): C_dw = 4 &middot; &theta;&sup2; / &radic;(M&infin;&sup2; &minus; 1), &nbsp;&theta; = arctan(t/c)<br/>
         General Custom Airfoil: C_dw = (2 / &radic;(M&infin;&sup2; &minus; 1)) &middot; &Sigma; [ (arctan(dy_u/dx) &minus; &alpha;)&sup2; + (&alpha; &minus; arctan(dy_l/dx))&sup2; ] &middot; &Delta;(x/c)<br/>
-        Surface Pressure Coeff.: C_p,u = 2(&theta;_u) / &radic;(M&infin;&sup2; &minus; 1), &nbsp;C_p,l = 2(&theta;_l) / &radic;(M&infin;&sup2; &minus; 1)<br/>
+        Local Drag Density (area under curve = D&prime;_w): d&prime;(x/c) = [ C_p,u&middot;&theta;_u + C_p,l&middot;&theta;_l ] &middot; q&infin; &middot; c<br/>
         Wave Drag per Unit Span: D&prime;_w = C_dw &middot; q&infin; &middot; c, &nbsp;where q&infin; = 0.5 &middot; &gamma; &middot; P&infin; &middot; M&infin;&sup2;
       </div>
+      <p class="text-muted" style="font-size:0.8rem;margin:8px 0 0;">
+        Streamlines in the Custom Geometry tab visualize local supersonic deflection, shock locations, and expansion fans along your drawn shape; for exact detached bow-shock fields or strong shock–shock interactions, a 2D Euler or viscous CFD solver is required.
+      </p>
     </div>
 
     <div class="grid-4 mt-16">
@@ -1141,7 +959,7 @@
     </div>
   </section>
 
-  <!-- ===================== TAB 7: REFERENCES ===================== -->
+  <!-- ===================== TAB 6: REFERENCES ===================== -->
   <section id="tab-references" class="tab-panel" aria-labelledby="ref-heading">
     <span class="eyebrow">Scholarly Context</span>
     <h2 id="ref-heading">Literature &amp; References</h2>
@@ -1171,7 +989,7 @@
 </main>
 
 <footer>
-  <span>Supersonic Wave Drag Lab · 2D Double-Wedge &amp; Custom Geometry Study (Baseline: M<sub>&infin;</sub> = 2.0, &alpha; = 0&deg;, 15 km ISA, c = 1.0 m)</span>
+  <span>Supersonic Wave Drag Lab · Explore Geometry Changes to Reduce Supersonic Wave Drag (Baseline: M<sub>&infin;</sub> = 2.0, &alpha; = 0&deg;, 15 km ISA, c = 1.0 m)</span>
   <span>Self-contained single-file HTML5 Canvas simulator</span>
 </footer>
 
@@ -1183,9 +1001,6 @@
   const REF_TC = 6.0;
   const BASE_TC = 8.0;
   const I8_SOLID = Math.pow(0.08, 3) / 48.0;
-
-  const OPT_TRADE_PAD = { l: 78, r: 72, t: 38, b: 44 };
-  const OPT_SCORE_PAD = { l: 66, r: 28, t: 38, b: 44 };
 
   const ISA_NODES = [
     [0, 101325], [2, 79495], [5, 54048], [8, 35651],
@@ -1251,15 +1066,6 @@
     return 0.5 * (lo + hi);
   }
 
-  function wedgeDragForce(tcPct, M, alphaDeg, altKm, chord) {
-    const theta0 = Math.atan(tcPct / 100);
-    const alpha = (alphaDeg * Math.PI) / 180;
-    const betaM = machBeta(M);
-    const qInf = dynamicPressure(M, altKm);
-    const cdw = (4 / betaM) * (theta0 * theta0 + alpha * alpha);
-    return cdw * qInf * chord;
-  }
-
   function wedgeAero(tcPct, M, alphaDeg, altKm, chord) {
     const tau = tcPct / 100;
     const theta0 = Math.atan(tau);
@@ -1321,12 +1127,11 @@
     chord: 1.0,
     altKm: 15.0,
     paused: false,
-    optWeight: 60,
-    optMinStiff: 0,
-    optMaxDrag: 0,
     pinnedRows: [],
     cgMode: "drag",
     cgSymmetric: true,
+    cgShowFlow: true,
+    cgShowPressure: true,
     cgPreset: "wedge50",
     cgUpper: [],
     cgLower: []
@@ -1399,6 +1204,14 @@
     return 0;
   }
 
+  function findSegAtX(segs, x) {
+    if (!segs.length) return null;
+    for (let i = 0; i < segs.length; i++) {
+      if (x >= segs[i].x0 && x <= segs[i].x1) return segs[i];
+    }
+    return segs[segs.length - 1];
+  }
+
   function analyzeCustom(upper, lower, M, alphaDeg, altKm, chord) {
     const alpha = (alphaDeg * Math.PI) / 180;
     const betaM = machBeta(M);
@@ -1406,6 +1219,9 @@
     const maxInfo = maxDeflectionInfo(M);
 
     let cdw = 0;
+    let compDw = 0;
+    let expDw = 0;
+    let flatChordLen = 0;
     let maxAbsTheta = 0;
     let maxSlope = 0;
     const upperSegs = [];
@@ -1417,10 +1233,16 @@
       if (dx < 1e-6) continue;
       const slope = (b.y - a.y) / dx;
       const th = Math.atan(slope) - alpha;
+      const cp = (2 * th) / betaM;
+      const dwDens = (2 / betaM) * th * th * qInf * chord;
+      const dwContrib = dwDens * dx;
       cdw += (2 / betaM) * th * th * dx;
+      if (cp > 0.002) compDw += dwContrib;
+      else if (cp < -0.002) expDw += dwContrib;
+      if (Math.abs(th) < 0.004) flatChordLen += dx * 0.5;
       maxAbsTheta = Math.max(maxAbsTheta, Math.abs(th));
       maxSlope = Math.max(maxSlope, Math.abs(slope));
-      upperSegs.push({ x0: a.x, x1: b.x, cp: (2 * th) / betaM, slope, th });
+      upperSegs.push({ x0: a.x, y0: a.y, x1: b.x, y1: b.y, cp, slope, th, dwDens, dwContrib });
     }
     for (let i = 0; i < lower.length - 1; i++) {
       const a = lower[i], b = lower[i + 1];
@@ -1428,10 +1250,16 @@
       if (dx < 1e-6) continue;
       const slope = (b.y - a.y) / dx;
       const th = alpha - Math.atan(slope);
+      const cp = (2 * th) / betaM;
+      const dwDens = (2 / betaM) * th * th * qInf * chord;
+      const dwContrib = dwDens * dx;
       cdw += (2 / betaM) * th * th * dx;
+      if (cp > 0.002) compDw += dwContrib;
+      else if (cp < -0.002) expDw += dwContrib;
+      if (Math.abs(th) < 0.004) flatChordLen += dx * 0.5;
       maxAbsTheta = Math.max(maxAbsTheta, Math.abs(th));
       maxSlope = Math.max(maxSlope, Math.abs(slope));
-      lowerSegs.push({ x0: a.x, x1: b.x, cp: (2 * th) / betaM, slope, th });
+      lowerSegs.push({ x0: a.x, y0: a.y, x1: b.x, y1: b.y, cp, slope, th, dwDens, dwContrib });
     }
 
     const N = 120;
@@ -1490,13 +1318,13 @@
     }
 
     return {
-      cdw, dw, diffPct,
+      cdw, dw, compDw, expDw, flatPct: flatChordLen * 100, diffPct,
       maxTcPct: maxT * 100, peakX, area,
       stiffPct: (Isec / I8_SOLID) * 100,
       maxAbsThetaDeg, thetaMaxDeg, detached,
       noseBetaU: noseU > 0 ? solveWeakShockBeta(M, noseU) : null,
       noseBetaL: noseL > 0 ? solveWeakShockBeta(M, noseL) : null,
-      mu: maxInfo.mu,
+      mu: maxInfo.mu, qInf, chord,
       upperSegs, lowerSegs,
       refWedge, validity
     };
@@ -1519,10 +1347,10 @@
     return { ctx, w, h };
   }
 
-  function drawRotatedYLabel(ctx, text, x, cy, color, side) {
+  function drawRotatedYLabel(ctx, text, x, cy, color) {
     ctx.save();
     ctx.translate(x, cy);
-    ctx.rotate(side === "right" ? Math.PI / 2 : -Math.PI / 2);
+    ctx.rotate(-Math.PI / 2);
     ctx.fillStyle = color;
     ctx.font = "bold 11px sans-serif";
     ctx.textAlign = "center";
@@ -1531,31 +1359,33 @@
     ctx.restore();
   }
 
-  function drawPill(ctx, text, cx, y, bg, border, fg, minX, maxX) {
-    ctx.save();
-    ctx.font = "bold 10.5px sans-serif";
-    const tw = ctx.measureText(text).width;
-    const pw = tw + 12;
-    const ph = 19;
-    const x = Math.max(minX, Math.min(maxX - pw, cx - pw * 0.5));
-    ctx.fillStyle = bg;
-    ctx.strokeStyle = border;
-    ctx.lineWidth = 1.25;
+  function drawArrowHead(ctx, tipX, tipY, dirX, dirY, size, color) {
+    const ang = Math.atan2(dirY, dirX);
+    ctx.fillStyle = color;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x, y - ph * 0.5, pw, ph, 5);
-    else ctx.rect(x, y - ph * 0.5, pw, ph);
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(tipX - size * Math.cos(ang - 0.45), tipY - size * Math.sin(ang - 0.45));
+    ctx.lineTo(tipX - size * Math.cos(ang + 0.45), tipY - size * Math.sin(ang + 0.45));
+    ctx.closePath();
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = fg;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, x + pw * 0.5, y + 0.5);
-    ctx.restore();
+  }
+
+  function drawFan(ctx, x, y, a1, a2, len, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.15;
+    const rays = 4;
+    for (let i = 0; i < rays; i++) {
+      const a = a1 + (i / (rays - 1)) * (a2 - a1);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + len * Math.cos(a), y + len * Math.sin(a));
+      ctx.stroke();
+    }
   }
 
   // ================ TAB NAVIGATION ================
   function switchTab(name) {
-    const valid = ["overview", "simulator", "custom", "optimizer", "compare", "verification", "references"];
+    const valid = ["overview", "simulator", "custom", "compare", "verification", "references"];
     if (!valid.includes(name)) name = "overview";
     state.activeTab = name;
     document.querySelectorAll(".tab-panel").forEach((p) => {
@@ -1676,8 +1506,7 @@
     ctx.lineWidth = 1.2;
     ctx.setLineDash([12, 10]);
     ctx.lineDashOffset = -flowOffset;
-    const rows = [32, 68, 104, 181, 217, 253];
-    for (const ry of rows) {
+    for (const ry of [32, 68, 104, 181, 217, 253]) {
       ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(w, ry); ctx.stroke();
     }
     ctx.setLineDash([]);
@@ -1691,9 +1520,7 @@
     ctx.save();
     ctx.translate(midX, cy);
     ctx.rotate((state.alpha * Math.PI) / 180);
-
     const lx = -chordPx * 0.5, rx = chordPx * 0.5;
-
     ctx.beginPath();
     ctx.moveTo(lx, 0);
     ctx.lineTo(0, -halfH);
@@ -1721,7 +1548,6 @@
     const pTop = rot(0, -halfH);
     const pBot = rot(0, halfH);
     const pTE = rot(chordPx * 0.5, 0);
-
     const rayLen = Math.min(260, w * 0.34);
 
     if (res.detached) {
@@ -1736,75 +1562,45 @@
       ctx.fillText("Detached Bow Shock", pLE.x - 135, pLE.y - 14);
     } else {
       if (res.betaUF !== null) {
-        ctx.strokeStyle = "#dc2626";
-        ctx.lineWidth = 2.1;
-        ctx.beginPath();
-        ctx.moveTo(pLE.x, pLE.y);
+        ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.1;
+        ctx.beginPath(); ctx.moveTo(pLE.x, pLE.y);
         ctx.lineTo(pLE.x + rayLen * Math.cos(res.betaUF), pLE.y - rayLen * Math.sin(res.betaUF));
         ctx.stroke();
       } else {
         drawFan(ctx, pLE.x, pLE.y, -res.mu, -res.mu - 0.14, rayLen * 0.85, "#2563eb");
       }
       if (res.betaLF !== null) {
-        ctx.strokeStyle = "#dc2626";
-        ctx.lineWidth = 2.1;
-        ctx.beginPath();
-        ctx.moveTo(pLE.x, pLE.y);
+        ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.1;
+        ctx.beginPath(); ctx.moveTo(pLE.x, pLE.y);
         ctx.lineTo(pLE.x + rayLen * Math.cos(res.betaLF), pLE.y + rayLen * Math.sin(res.betaLF));
         ctx.stroke();
       } else {
         drawFan(ctx, pLE.x, pLE.y, res.mu, res.mu + 0.14, rayLen * 0.85, "#2563eb");
       }
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.2; ctx.setLineDash([5, 5]);
       ctx.beginPath();
-      ctx.moveTo(pLE.x, pLE.y);
-      ctx.lineTo(pLE.x + rayLen * Math.cos(res.mu), pLE.y - rayLen * Math.sin(res.mu));
-      ctx.moveTo(pLE.x, pLE.y);
-      ctx.lineTo(pLE.x + rayLen * Math.cos(res.mu), pLE.y + rayLen * Math.sin(res.mu));
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.moveTo(pLE.x, pLE.y); ctx.lineTo(pLE.x + rayLen * Math.cos(res.mu), pLE.y - rayLen * Math.sin(res.mu));
+      ctx.moveTo(pLE.x, pLE.y); ctx.lineTo(pLE.x + rayLen * Math.cos(res.mu), pLE.y + rayLen * Math.sin(res.mu));
+      ctx.stroke(); ctx.setLineDash([]);
     }
 
     drawFan(ctx, pTop.x, pTop.y, -res.mu + 0.08, -res.mu - 0.22, rayLen * 0.62, "#2563eb");
     drawFan(ctx, pBot.x, pBot.y, res.mu - 0.08, res.mu + 0.22, rayLen * 0.62, "#2563eb");
 
-    ctx.strokeStyle = "rgba(220,38,38,0.75)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(220,38,38,0.75)"; ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(pTE.x, pTE.y);
-    ctx.lineTo(pTE.x + rayLen * 0.55 * Math.cos(res.mu), pTE.y - rayLen * 0.55 * Math.sin(res.mu));
-    ctx.moveTo(pTE.x, pTE.y);
-    ctx.lineTo(pTE.x + rayLen * 0.55 * Math.cos(res.mu), pTE.y + rayLen * 0.55 * Math.sin(res.mu));
+    ctx.moveTo(pTE.x, pTE.y); ctx.lineTo(pTE.x + rayLen * 0.55 * Math.cos(res.mu), pTE.y - rayLen * 0.55 * Math.sin(res.mu));
+    ctx.moveTo(pTE.x, pTE.y); ctx.lineTo(pTE.x + rayLen * 0.55 * Math.cos(res.mu), pTE.y + rayLen * 0.55 * Math.sin(res.mu));
     ctx.stroke();
 
-    ctx.fillStyle = "#334155";
-    ctx.font = "bold 12px sans-serif";
+    ctx.fillStyle = "#334155"; ctx.font = "bold 12px sans-serif";
     ctx.fillText(`M∞ = ${state.M.toFixed(2)}`, 14, 22);
-    ctx.fillStyle = "#b91c1c";
-    ctx.font = "600 11px sans-serif";
-    if (!res.detached && res.betaUF !== null) {
-      ctx.fillText("Oblique Shock (+Cp)", pLE.x + 56, Math.max(18, pLE.y - 68));
-    }
+    ctx.fillStyle = "#b91c1c"; ctx.font = "600 11px sans-serif";
+    if (!res.detached && res.betaUF !== null) ctx.fillText("Oblique Shock (+Cp)", pLE.x + 56, Math.max(18, pLE.y - 68));
     ctx.fillStyle = "#1d4ed8";
     ctx.fillText("Expansion Fan (−Cp)", pTop.x + 54, Math.max(30, pTop.y - 36));
-    ctx.fillStyle = "#475569";
-    ctx.font = "11px sans-serif";
+    ctx.fillStyle = "#475569"; ctx.font = "11px sans-serif";
     ctx.fillText("Vertical height magnified 2.5× for clarity", 14, h - 12);
-  }
-
-  function drawFan(ctx, x, y, a1, a2, len, color) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.1;
-    const rays = 4;
-    for (let i = 0; i < rays; i++) {
-      const a = a1 + (i / (rays - 1)) * (a2 - a1);
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + len * Math.cos(a), y + len * Math.sin(a));
-      ctx.stroke();
-    }
   }
 
   function drawSimCpCanvas(res, ref6) {
@@ -1823,19 +1619,15 @@
     const mapX = (x) => pad.l + x * pw;
     const mapY = (cp) => pad.t + ph * (0.5 - cp / (2 * maxAbs));
 
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(pad.l, pad.t, pw, ph);
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 1;
+    ctx.fillStyle = "#f8fafc"; ctx.fillRect(pad.l, pad.t, pw, ph);
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(pad.l, mapY(0)); ctx.lineTo(pad.l + pw, mapY(0));
     ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph);
     ctx.moveTo(mapX(0.5), pad.t); ctx.lineTo(mapX(0.5), pad.t + ph);
     ctx.stroke();
 
-    ctx.fillStyle = "#475569";
-    ctx.font = "11px sans-serif";
-    ctx.textAlign = "right";
+    ctx.fillStyle = "#475569"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
     ctx.fillText("+" + maxAbs.toFixed(2), pad.l - 6, pad.t + 10);
     ctx.fillText("0.00", pad.l - 6, mapY(0) + 4);
     ctx.fillText("-" + maxAbs.toFixed(2), pad.l - 6, pad.t + ph - 2);
@@ -1844,51 +1636,71 @@
     ctx.fillText("0.5 (Mid-Chord)", mapX(0.5), h - 10);
     ctx.fillText("1.0 (TE)", mapX(1), h - 10);
 
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
     ctx.beginPath();
-    ctx.moveTo(mapX(0), mapY(ref6.cpUF));
-    ctx.lineTo(mapX(0.5), mapY(ref6.cpUF));
-    ctx.lineTo(mapX(0.5), mapY(ref6.cpUR));
-    ctx.lineTo(mapX(1), mapY(ref6.cpUR));
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.moveTo(mapX(0), mapY(ref6.cpUF)); ctx.lineTo(mapX(0.5), mapY(ref6.cpUF));
+    ctx.lineTo(mapX(0.5), mapY(ref6.cpUR)); ctx.lineTo(mapX(1), mapY(ref6.cpUR));
+    ctx.stroke(); ctx.setLineDash([]);
 
-    ctx.strokeStyle = "#2563eb";
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(mapX(0), mapY(res.cpLF));
-    ctx.lineTo(mapX(0.5), mapY(res.cpLF));
-    ctx.lineTo(mapX(0.5), mapY(res.cpLR));
-    ctx.lineTo(mapX(1), mapY(res.cpLR));
+    ctx.moveTo(mapX(0), mapY(res.cpLF)); ctx.lineTo(mapX(0.5), mapY(res.cpLF));
+    ctx.lineTo(mapX(0.5), mapY(res.cpLR)); ctx.lineTo(mapX(1), mapY(res.cpLR));
     ctx.stroke();
 
-    ctx.strokeStyle = "#dc2626";
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(mapX(0), mapY(res.cpUF));
-    ctx.lineTo(mapX(0.5), mapY(res.cpUF));
-    ctx.lineTo(mapX(0.5), mapY(res.cpUR));
-    ctx.lineTo(mapX(1), mapY(res.cpUR));
+    ctx.moveTo(mapX(0), mapY(res.cpUF)); ctx.lineTo(mapX(0.5), mapY(res.cpUF));
+    ctx.lineTo(mapX(0.5), mapY(res.cpUR)); ctx.lineTo(mapX(1), mapY(res.cpUR));
     ctx.stroke();
     ctx.textAlign = "left";
   }
 
-  // ================ RENDER CUSTOM GEOMETRY SANDBOX ================
-  const cgPad = { l: 58, r: 30, t: 24, b: 36 };
+  // ================ RENDER CUSTOM GEOMETRY & DRAG FORMATION ================
+  const cgPad = { l: 58, r: 30, t: 22, b: 36 };
+  const CG_XMIN = -0.08;
+  const CG_XMAX = 1.12;
   const CG_YMAX = 0.14;
 
   function getCgGeometryBox(w, h) {
     const pw = w - cgPad.l - cgPad.r;
     const ph = h - cgPad.t - cgPad.b;
+    const xSpan = CG_XMAX - CG_XMIN;
     return {
       pw, ph,
-      toX: (x) => cgPad.l + x * pw,
+      toX: (x) => cgPad.l + ((x - CG_XMIN) / xSpan) * pw,
       toY: (y) => cgPad.t + ph * (0.5 - y / (2 * CG_YMAX)),
-      fromX: (px) => (px - cgPad.l) / pw,
+      fromX: (px) => CG_XMIN + ((px - cgPad.l) / pw) * xSpan,
       fromY: (py) => (0.5 - (py - cgPad.t) / ph) * (2 * CG_YMAX)
     };
+  }
+
+  function buildDragStory(res) {
+    const total = res.dw;
+    if (total < 0.05) {
+      return "Flat line parallel to the flow — virtually zero theoretical wave drag forms here because air is not compressed or expanded.";
+    }
+    const compPct = Math.round((res.compDw / total) * 100);
+    const expPct = 100 - compPct;
+    const pkPct = Math.round(res.peakX * 100);
+    const rel = res.diffPct >= 0.05 ? `+${res.diffPct.toFixed(1)}%` : `${res.diffPct.toFixed(1)}%`;
+
+    if (res.detached) {
+      return `Your nose angle (${res.maxAbsThetaDeg.toFixed(1)}°) exceeds the ${res.thetaMaxDeg.toFixed(1)}° attached-shock limit at M=${state.M.toFixed(2)} — a strong detached bow shock forms ahead of the leading edge, spiking real drag far above this linearized trend (${compPct}% front push / ${expPct}% rear suction).`;
+    }
+    if (res.flatPct >= 20) {
+      return `The flat midsection (~${Math.round(res.flatPct)}% of chord) runs parallel to the flow and creates almost zero drag, forcing steeper nose and tail ramps: ${compPct}% hits as front shock push (${res.compDw.toFixed(1)} N/m) and ${expPct}% pulls as rear suction (${res.expDw.toFixed(1)} N/m) — ${rel} vs. the 6.0% symmetric wedge, with extra internal stiffness (${res.stiffPct.toFixed(1)}% of 8%).`;
+    }
+    if (Math.abs(compPct - expPct) <= 6) {
+      if (state.cgPreset === "biconvex") {
+        return `Smooth curvature continuously expands the flow along the body: ${compPct}% of wave drag comes from front compression pushing back (${res.compDw.toFixed(1)} N/m) and ${expPct}% from rear suction pulling back (${res.expDw.toFixed(1)} N/m) — ${rel} vs. the 6.0% double wedge at equal t/c (though ~25% lower at equal internal area).`;
+      }
+      return `A balanced shape near ${pkPct}% peak splits wave drag evenly: ${compPct}% from front compression pushing back (${res.compDw.toFixed(1)} N/m) and ${expPct}% from rear expansion suction pulling back (${res.expDw.toFixed(1)} N/m).`;
+    }
+    if (compPct > expPct) {
+      return `Because the peak sits forward at ${pkPct}% chord, the front ramp is steep and rear ramp is gentle: ${compPct}% of wave drag comes from front compression pushing back (${res.compDw.toFixed(1)} N/m) and ${expPct}% from rear suction (${res.expDw.toFixed(1)} N/m) — ${rel} vs. the 6.0% double wedge.`;
+    }
+    return `Because the peak sits aft at ${pkPct}% chord, the front ramp is gentle and the tail drops steeply: ${expPct}% of wave drag comes from rear expansion suction pulling back (${res.expDw.toFixed(1)} N/m) and ${compPct}% from front compression (${res.compDw.toFixed(1)} N/m) — ${rel} vs. the 6.0% double wedge.`;
   }
 
   function renderCustomGeometry() {
@@ -1910,21 +1722,274 @@
     document.getElementById("cgStiff").textContent = `${res.stiffPct.toFixed(1)}%`;
     document.getElementById("cgArea").textContent = `Section area A/c² = ${res.area.toFixed(4)}`;
 
+    const compPct = res.dw > 0.05 ? Math.round((res.compDw / res.dw) * 100) : 0;
+    const expPct = res.dw > 0.05 ? 100 - compPct : 0;
+    document.getElementById("cgCompVal").textContent = `${res.compDw.toFixed(1)} N/m (${compPct}%)`;
+    document.getElementById("cgExpVal").textContent = `${res.expDw.toFixed(1)} N/m (${expPct}%)`;
+    document.getElementById("cgBarComp").style.width = compPct + "%";
+    document.getElementById("cgBarExp").style.width = expPct + "%";
+    document.getElementById("cgStory").textContent = buildDragStory(res);
+
     const cls = res.validity.level === "green" ? "badge-green" : res.validity.level === "amber" ? "badge-amber" : "badge-red";
     document.getElementById("cgStatus").innerHTML = `<span class="badge ${cls}">${res.validity.label}</span>`;
 
     drawCustomCanvas(res);
     drawCustomCpCanvas(res);
+    drawCustomDragCanvas(res);
+  }
+
+  function drawStreamlinesAndWaves(ctx, box, res) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cgPad.l, cgPad.t, box.pw, box.ph);
+    ctx.clip();
+
+    // 1. Animated Illustrative Streamlines deflected over the shape
+    const yLevels = [0.015, 0.036, 0.060, 0.088, 0.116];
+    const betaTop = res.detached ? 1.0 : (res.noseBetaU || res.mu);
+    const betaBot = res.detached ? 1.0 : (res.noseBetaL || res.mu);
+    const tanTop = Math.max(0.35, Math.tan(betaTop));
+    const tanBot = Math.max(0.35, Math.tan(betaBot));
+
+    const drawStreamFamily = (isUpper) => {
+      for (const yAbs of yLevels) {
+        const yBase = isUpper ? yAbs : -yAbs;
+        const xShock = res.detached ? (-0.038 + 0.55 * yAbs) : (yAbs / (isUpper ? tanTop : tanBot));
+        const decay = Math.max(0.28, 1 - yAbs * 4.5);
+
+        ctx.beginPath();
+        const steps = 68;
+        for (let i = 0; i <= steps; i++) {
+          const x = CG_XMIN + (i / steps) * (CG_XMAX - CG_XMIN);
+          let y = yBase;
+          if (x > xShock) {
+            if (x <= 1.0) {
+              const xClamped = Math.max(0, x);
+              const bodyY = isUpper ? interpPoly(state.cgUpper, xClamped) : interpPoly(state.cgLower, xClamped);
+              // Smooth onset across shock front
+              const blend = res.detached
+                ? Math.min(1, (x - xShock) / 0.055)
+                : Math.min(1, (x - xShock) / 0.02);
+              const deflected = yBase + bodyY * decay * blend;
+              if (x >= 0) {
+                y = isUpper ? Math.max(deflected, bodyY + 0.008) : Math.min(deflected, bodyY - 0.008);
+              } else {
+                y = deflected + (isUpper ? 0.006 * blend : -0.006 * blend);
+              }
+            } else {
+              // Gentle wake straightening past trailing edge
+              const tailDecay = Math.exp(-(x - 1.0) * 6);
+              y = yBase + (isUpper ? 0.004 : -0.004) * tailDecay;
+            }
+          }
+          const px = box.toX(x), py = box.toY(y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.34)";
+        ctx.lineWidth = yAbs < 0.04 ? 1.45 : 1.1;
+        ctx.setLineDash([12, 10]);
+        ctx.lineDashOffset = -flowOffset;
+        ctx.stroke();
+      }
+    };
+    drawStreamFamily(true);
+    drawStreamFamily(false);
+    ctx.setLineDash([]);
+
+    // 2. Corner Oblique Shocks & Expansion Fans (Upper & Lower)
+    const lePx = box.toX(0), lePy = box.toY(0);
+    const rayLen = Math.min(260, box.pw * 0.28);
+
+    if (res.detached) {
+      ctx.strokeStyle = "rgba(220, 38, 38, 0.85)";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(lePx + 70, lePy - 125);
+      ctx.quadraticCurveTo(lePx - 36, lePy, lePx + 70, lePy + 125);
+      ctx.stroke();
+    }
+
+    const drawSurfaceWaves = (segs, isUpper) => {
+      if (!segs.length) return;
+      const signY = isUpper ? -1 : 1; // canvas y goes down
+      const dense = segs.length > 8;
+      let accTurn = 0;
+
+      for (let i = 0; i < segs.length; i++) {
+        const seg = segs[i];
+        const prevTh = i === 0 ? 0 : segs[i - 1].th;
+        const turn = seg.th - prevTh;
+        const vx = box.toX(seg.x0), vy = box.toY(seg.y0);
+
+        if (i === 0 && res.detached) continue;
+
+        if (!dense) {
+          if (turn > 0.004) {
+            const b = solveWeakShockBeta(state.M, Math.min(seg.th > 0 ? seg.th : turn, 0.35)) || res.mu;
+            const ang = Math.max(res.mu, b);
+            ctx.strokeStyle = "rgba(220, 38, 38, 0.8)";
+            ctx.lineWidth = i === 0 ? 2.1 : 1.7;
+            ctx.beginPath();
+            ctx.moveTo(vx, vy);
+            ctx.lineTo(vx + rayLen * Math.cos(ang), vy + signY * rayLen * Math.sin(ang));
+            ctx.stroke();
+          } else if (turn < -0.004) {
+            const spread = Math.min(0.24, Math.abs(turn) * 1.4 + 0.08);
+            const aMid = signY * res.mu;
+            drawFan(ctx, vx, vy, aMid - signY * spread * 0.45, aMid + signY * spread * 0.55, rayLen * 0.72, "rgba(37, 99, 235, 0.7)");
+          }
+        } else {
+          // Smooth curve (Biconvex / Freehand): draw nose shock + spaced expansion/compression rays
+          if (i === 0) {
+            if (seg.th > 0.006) {
+              const b = solveWeakShockBeta(state.M, Math.min(seg.th, 0.35)) || res.mu;
+              ctx.strokeStyle = "rgba(220, 38, 38, 0.82)";
+              ctx.lineWidth = 2.0;
+              ctx.beginPath();
+              ctx.moveTo(vx, vy);
+              ctx.lineTo(vx + rayLen * Math.cos(b), vy + signY * rayLen * Math.sin(b));
+              ctx.stroke();
+            } else if (seg.th < -0.006) {
+              drawFan(ctx, vx, vy, signY * res.mu, signY * (res.mu + 0.14), rayLen * 0.65, "rgba(37, 99, 235, 0.68)");
+            }
+          } else {
+            accTurn += turn;
+            if (Math.abs(accTurn) > 0.022 && i % 3 === 0) {
+              const ang = signY * res.mu;
+              ctx.strokeStyle = accTurn > 0 ? "rgba(220, 38, 38, 0.48)" : "rgba(37, 99, 235, 0.46)";
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.moveTo(vx, vy);
+              ctx.lineTo(vx + rayLen * 0.6 * Math.cos(ang), vy + rayLen * 0.6 * Math.sin(ang));
+              ctx.stroke();
+              accTurn = 0;
+            }
+          }
+        }
+      }
+
+      // Trailing-edge recompression wave
+      const lastSeg = segs[segs.length - 1];
+      const teTurn = 0 - lastSeg.th;
+      const teX = box.toX(lastSeg.x1), teY = box.toY(lastSeg.y1);
+      if (teTurn > 0.004) {
+        const bTe = solveWeakShockBeta(state.M, Math.min(teTurn, 0.35)) || res.mu;
+        ctx.strokeStyle = "rgba(220, 38, 38, 0.78)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(teX, teY);
+        ctx.lineTo(teX + rayLen * 0.65 * Math.cos(bTe), teY + signY * rayLen * 0.65 * Math.sin(bTe));
+        ctx.stroke();
+      } else if (teTurn < -0.004) {
+        drawFan(ctx, teX, teY, signY * res.mu, signY * (res.mu + 0.14), rayLen * 0.55, "rgba(37, 99, 235, 0.68)");
+      }
+    };
+
+    drawSurfaceWaves(res.upperSegs, true);
+    drawSurfaceWaves(res.lowerSegs, false);
+
+    // Subtle Mach indicator on left edge
+    ctx.fillStyle = "#334155";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText(`M∞=${state.M.toFixed(1)} →`, cgPad.l + 6, cgPad.t + 16);
+
+    ctx.restore();
+  }
+
+  function drawPressureAndDragOverlay(ctx, box, res) {
+    const refD = Math.max(40, res.refWedge.dw);
+    let maxCp = 0.08;
+    for (const s of res.upperSegs) maxCp = Math.max(maxCp, Math.abs(s.cp));
+    for (const s of res.lowerSegs) maxCp = Math.max(maxCp, Math.abs(s.cp));
+
+    const drawFaces = (segs, isUpper) => {
+      const dense = segs.length > 8;
+      let labeledComp = false;
+      let labeledExp = false;
+
+      for (let i = 0; i < segs.length; i++) {
+        const s = segs[i];
+        const x0 = box.toX(s.x0), y0 = box.toY(s.y0);
+        const x1 = box.toX(s.x1), y1 = box.toY(s.y1);
+        const ratio = Math.min(1, Math.abs(s.cp) / maxCp);
+
+        // Colored pressure edge strip
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        if (s.cp > 0.002) {
+          ctx.strokeStyle = `rgba(220, 38, 38, ${0.42 + 0.55 * ratio})`;
+          ctx.lineWidth = 4.2 + 2.8 * ratio;
+        } else if (s.cp < -0.002) {
+          ctx.strokeStyle = `rgba(37, 99, 235, ${0.42 + 0.55 * ratio})`;
+          ctx.lineWidth = 4.2 + 2.8 * ratio;
+        } else {
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 3;
+        }
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        // Horizontal drag arrows (Push on +Cp, Pull on -Cp)
+        const shouldArrow = !dense ? Math.abs(s.cp) > 0.004 : (i % 4 === 2 && Math.abs(s.cp) > 0.01);
+        if (!shouldArrow) continue;
+
+        const xm = 0.5 * (x0 + x1);
+        const ym = 0.5 * (y0 + y1) + (isUpper ? -14 : 14);
+        const len = Math.max(16, Math.min(44, 15 + 22 * Math.sqrt(s.dwDens / refD)));
+
+        if (s.cp > 0.002) {
+          // Compression pushes downstream into face (arrow arrives from left pointing right)
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(xm - len, ym);
+          ctx.lineTo(xm - 2, ym);
+          ctx.stroke();
+          drawArrowHead(ctx, xm + 1, ym, 1, 0, 6.5, "#dc2626");
+          if (isUpper && !dense && !labeledComp && s.dwContrib > res.dw * 0.08) {
+            ctx.fillStyle = "#b91c1c";
+            ctx.font = "bold 10px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("Push (+Cp)", xm - len * 0.5, ym - 7);
+            ctx.textAlign = "left";
+            labeledComp = true;
+          }
+        } else if (s.cp < -0.002) {
+          // Suction pulls downstream away from rear face (arrow starts near face pointing right)
+          ctx.strokeStyle = "#2563eb";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(xm, ym);
+          ctx.lineTo(xm + len - 2, ym);
+          ctx.stroke();
+          drawArrowHead(ctx, xm + len + 1, ym, 1, 0, 6.5, "#2563eb");
+          if (isUpper && !dense && !labeledExp && s.dwContrib > res.dw * 0.08) {
+            ctx.fillStyle = "#1d4ed8";
+            ctx.font = "bold 10px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("Pull (−Cp)", xm + len * 0.5, ym - 7);
+            ctx.textAlign = "left";
+            labeledExp = true;
+          }
+        }
+      }
+    };
+
+    drawFaces(res.upperSegs, true);
+    drawFaces(res.lowerSegs, false);
   }
 
   function drawCustomCanvas(res) {
     const canvas = document.getElementById("customCanvas");
-    const { ctx, w, h } = prepCanvas(canvas, 330);
+    const { ctx, w, h } = prepCanvas(canvas, 345);
     const box = getCgGeometryBox(w, h);
 
     ctx.fillStyle = "#fcfdff";
     ctx.fillRect(0, 0, w, h);
 
+    // Subtle grid
     ctx.strokeStyle = "#e2e8f0";
     ctx.lineWidth = 1;
     for (let i = 0; i <= 10; i++) {
@@ -1934,13 +1999,17 @@
     for (const yTick of [-0.10, -0.06, -0.03, 0, 0.03, 0.06, 0.10]) {
       const gy = box.toY(yTick);
       ctx.strokeStyle = yTick === 0 ? "#94a3b8" : "#e2e8f0";
-      ctx.lineWidth = yTick === 0 ? 1.4 : 1;
+      ctx.lineWidth = yTick === 0 ? 1.3 : 1;
       ctx.beginPath(); ctx.moveTo(cgPad.l, gy); ctx.lineTo(cgPad.l + box.pw, gy); ctx.stroke();
     }
 
-    ctx.fillStyle = "#475569";
-    ctx.font = "11px sans-serif";
-    ctx.textAlign = "right";
+    // Flow streamlines & shocks behind airfoil
+    if (state.cgShowFlow) {
+      drawStreamlinesAndWaves(ctx, box, res);
+    }
+
+    // Axes labels
+    ctx.fillStyle = "#475569"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
     for (const yTick of [-0.10, -0.06, -0.03, 0, 0.03, 0.06, 0.10]) {
       ctx.fillText((yTick > 0 ? "+" : "") + Math.round(yTick * 100) + "%", cgPad.l - 8, box.toY(yTick) + 4);
     }
@@ -1952,25 +2021,9 @@
     ctx.fillText("1.0 (TE)", box.toX(1), h - 12);
     ctx.textAlign = "left";
 
-    const lePx = box.toX(0), lePy = box.toY(0);
-    if (res.detached) {
-      ctx.strokeStyle = "rgba(220,38,38,0.8)";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(lePx + 30, lePy - 90);
-      ctx.quadraticCurveTo(lePx - 26, lePy, lePx + 30, lePy + 90);
-      ctx.stroke();
-    } else if (res.noseBetaU !== null) {
-      ctx.strokeStyle = "rgba(220,38,38,0.45)";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(lePx, lePy);
-      ctx.lineTo(lePx + 110 * Math.cos(res.noseBetaU), lePy - 110 * Math.sin(res.noseBetaU));
-      ctx.stroke();
-    }
-
+    // Dashed 6.0% double-wedge reference silhouette
     ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.setLineDash([6, 5]);
     ctx.beginPath();
     ctx.moveTo(box.toX(0), box.toY(0));
@@ -1981,6 +2034,7 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
+    // Custom airfoil fill + outline
     ctx.beginPath();
     state.cgUpper.forEach((p, idx) => {
       if (idx === 0) ctx.moveTo(box.toX(p.x), box.toY(p.y));
@@ -1990,27 +2044,30 @@
       ctx.lineTo(box.toX(state.cgLower[i].x), box.toY(state.cgLower[i].y));
     }
     ctx.closePath();
-    ctx.fillStyle = "rgba(29, 78, 216, 0.13)";
+    ctx.fillStyle = state.cgShowPressure ? "rgba(241, 245, 249, 0.85)" : "rgba(29, 78, 216, 0.13)";
     ctx.fill();
-    ctx.strokeStyle = "#1d4ed8";
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = state.cgShowPressure ? "#1e293b" : "#1d4ed8";
+    ctx.lineWidth = state.cgShowPressure ? 1.5 : 2.4;
     ctx.stroke();
 
+    // Red/Blue surface pressure & drag arrows
+    if (state.cgShowPressure) {
+      drawPressureAndDragOverlay(ctx, box, res);
+    }
+
+    // Drag handles when in Drag Corners mode
     if (state.cgMode === "drag") {
       const drawNode = (p, color, fixed) => {
         const px = box.toX(p.x), py = box.toY(p.y);
         ctx.beginPath();
-        ctx.arc(px, py, fixed ? 5 : 6.5, 0, Math.PI * 2);
+        ctx.arc(px, py, fixed ? 4.8 : 6.2, 0, Math.PI * 2);
         ctx.fillStyle = fixed ? "#475569" : color;
         ctx.fill();
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 1.8;
         ctx.stroke();
       };
-      state.cgUpper.forEach((p, i) => {
-        const fixed = i === 0 || i === state.cgUpper.length - 1;
-        drawNode(p, "#1d4ed8", fixed);
-      });
+      state.cgUpper.forEach((p, i) => drawNode(p, "#1d4ed8", i === 0 || i === state.cgUpper.length - 1));
       if (!state.cgSymmetric) {
         state.cgLower.forEach((p, i) => {
           if (i === 0 || i === state.cgLower.length - 1) return;
@@ -2022,8 +2079,8 @@
 
   function drawCustomCpCanvas(res) {
     const canvas = document.getElementById("customCpCanvas");
-    const { ctx, w, h } = prepCanvas(canvas, 240);
-    const pad = { l: 58, r: 30, t: 18, b: 32 };
+    const { ctx, w, h } = prepCanvas(canvas, 245);
+    const pad = { l: 62, r: 18, t: 18, b: 36 };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
@@ -2035,43 +2092,35 @@
     const mapX = (x) => pad.l + x * pw;
     const mapY = (cp) => pad.t + ph * (0.5 - cp / (2 * maxCp));
 
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(pad.l, pad.t, pw, ph);
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 1;
+    ctx.fillStyle = "#f8fafc"; ctx.fillRect(pad.l, pad.t, pw, ph);
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(pad.l, mapY(0)); ctx.lineTo(pad.l + pw, mapY(0));
     ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph);
     ctx.moveTo(mapX(0.5), pad.t); ctx.lineTo(mapX(0.5), pad.t + ph);
     ctx.stroke();
 
-    ctx.fillStyle = "#475569";
-    ctx.font = "11px sans-serif";
-    ctx.textAlign = "right";
+    ctx.fillStyle = "#475569"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "right";
     ctx.fillText("+" + maxCp.toFixed(2), pad.l - 6, pad.t + 10);
     ctx.fillText("0.00", pad.l - 6, mapY(0) + 4);
     ctx.fillText("-" + maxCp.toFixed(2), pad.l - 6, pad.t + ph - 2);
     ctx.textAlign = "center";
-    ctx.fillText("0.0 (LE)", mapX(0), h - 10);
-    ctx.fillText("0.5 (Mid-Chord)", mapX(0.5), h - 10);
-    ctx.fillText("1.0 (TE)", mapX(1), h - 10);
-    ctx.textAlign = "left";
+    ctx.fillText("0.0", mapX(0), pad.t + ph + 15);
+    ctx.fillText("0.5", mapX(0.5), pad.t + ph + 15);
+    ctx.fillText("1.0 (TE)", mapX(1), pad.t + ph + 15);
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("Chord Position (x/c)", pad.l + pw * 0.5, h - 6);
+    drawRotatedYLabel(ctx, "Pressure Coeff. (Cp)", 14, pad.t + ph * 0.5, "#334155");
 
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
     ctx.beginPath();
-    ctx.moveTo(mapX(0), mapY(res.refWedge.cpUF));
-    ctx.lineTo(mapX(0.5), mapY(res.refWedge.cpUF));
-    ctx.lineTo(mapX(0.5), mapY(res.refWedge.cpUR));
-    ctx.lineTo(mapX(1), mapY(res.refWedge.cpUR));
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.moveTo(mapX(0), mapY(res.refWedge.cpUF)); ctx.lineTo(mapX(0.5), mapY(res.refWedge.cpUF));
+    ctx.lineTo(mapX(0.5), mapY(res.refWedge.cpUR)); ctx.lineTo(mapX(1), mapY(res.refWedge.cpUR));
+    ctx.stroke(); ctx.setLineDash([]);
 
     const plotStep = (segs, color, lw) => {
       if (!segs.length) return;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = lw;
+      ctx.strokeStyle = color; ctx.lineWidth = lw;
       ctx.beginPath();
       segs.forEach((s, i) => {
         const yClamped = Math.max(-maxCp, Math.min(maxCp, s.cp));
@@ -2081,11 +2130,93 @@
       });
       ctx.stroke();
     };
-
     plotStep(res.lowerSegs, "#2563eb", 2.6);
     plotStep(res.upperSegs, "#dc2626", 2.1);
+    ctx.textAlign = "left";
   }
 
+  function drawCustomDragCanvas(res) {
+    const canvas = document.getElementById("customDragCanvas");
+    const { ctx, w, h } = prepCanvas(canvas, 245);
+    const pad = { l: 64, r: 18, t: 18, b: 36 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const N = 80;
+    const bins = [];
+    let maxBin = res.refWedge.dw * 1.45;
+    for (let i = 0; i < N; i++) {
+      const x = (i + 0.5) / N;
+      const u = findSegAtX(res.upperSegs, x);
+      const l = findSegAtX(res.lowerSegs, x);
+      const compD = (u && u.cp > 0.002 ? u.dwDens : 0) + (l && l.cp > 0.002 ? l.dwDens : 0);
+      const expD = (u && u.cp < -0.002 ? u.dwDens : 0) + (l && l.cp < -0.002 ? l.dwDens : 0);
+      maxBin = Math.max(maxBin, (compD + expD) * 1.15);
+      bins.push({ x, compD, expD });
+    }
+    maxBin = Math.max(60, Math.min(maxBin, res.refWedge.dw * 8));
+
+    const mapX = (x) => pad.l + x * pw;
+    const mapY = (d) => pad.t + ph * (1 - Math.min(maxBin, d) / maxBin);
+
+    ctx.fillStyle = "#f8fafc"; ctx.fillRect(pad.l, pad.t, pw, ph);
+
+    // Subtle gridlines
+    ctx.strokeStyle = "rgba(100,116,139,0.2)"; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    for (let i = 1; i <= 4; i++) {
+      const gy = pad.t + ph * (1 - i / 4);
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Stacked bars: red compression push (bottom) + blue expansion suction (top)
+    const bw = pw / N + 0.5;
+    bins.forEach((b, idx) => {
+      const bx = pad.l + (idx / N) * pw;
+      const y0 = mapY(0);
+      const yComp = mapY(b.compD);
+      const yTot = mapY(b.compD + b.expD);
+      if (b.compD > 0.1) {
+        ctx.fillStyle = "rgba(220, 38, 38, 0.78)";
+        ctx.fillRect(bx, yComp, bw, y0 - yComp);
+      }
+      if (b.expD > 0.1) {
+        ctx.fillStyle = "rgba(37, 99, 235, 0.78)";
+        ctx.fillRect(bx, yTot, bw, yComp - yTot);
+      }
+    });
+
+    // Uniform 6.0% double-wedge reference line
+    const refY = mapY(res.refWedge.dw);
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, refY); ctx.lineTo(pad.l + pw, refY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#1e293b"; ctx.font = "bold 10px sans-serif";
+    ctx.fillText(`6.0% Ref: ${Math.round(res.refWedge.dw)} N/m`, pad.l + 6, Math.max(pad.t + 12, refY - 5));
+
+    // Axes border
+    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = "#475569"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "right";
+    for (let i = 0; i <= 4; i++) {
+      const val = (maxBin * i) / 4;
+      ctx.fillText(Math.round(val).toString(), pad.l - 6, pad.t + ph * (1 - i / 4) + 4);
+    }
+    ctx.textAlign = "center";
+    ctx.fillText("0.0", mapX(0), pad.t + ph + 15);
+    ctx.fillText("0.5", mapX(0.5), pad.t + ph + 15);
+    ctx.fillText("1.0 (TE)", mapX(1), pad.t + ph + 15);
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("Chord Position (x/c)", pad.l + pw * 0.5, h - 6);
+    drawRotatedYLabel(ctx, "Local Drag dD′w/dx (N/m)", 14, pad.t + ph * 0.5, "#334155");
+    ctx.textAlign = "left";
+  }
+
+  // ================ CUSTOM CANVAS INTERACTION ================
   const cgCanvas = document.getElementById("customCanvas");
   let cgDrag = null;
   let cgStroke = [];
@@ -2156,15 +2287,10 @@
     let sm = ys.slice();
     for (let pass = 0; pass < 2; pass++) {
       const next = sm.slice();
-      for (let i = 1; i < N; i++) {
-        next[i] = 0.25 * sm[i - 1] + 0.5 * sm[i] + 0.25 * sm[i + 1];
-      }
+      for (let i = 1; i < N; i++) next[i] = 0.25 * sm[i - 1] + 0.5 * sm[i] + 0.25 * sm[i + 1];
       sm = next;
     }
-    return sm.map((y, i) => ({
-      x: i / N,
-      y: Math.max(-CG_YMAX + 0.01, Math.min(CG_YMAX - 0.01, y))
-    }));
+    return sm.map((y, i) => ({ x: i / N, y: Math.max(-CG_YMAX + 0.01, Math.min(CG_YMAX - 0.01, y)) }));
   }
 
   cgCanvas.addEventListener("pointerdown", (e) => {
@@ -2174,12 +2300,11 @@
 
     if (state.cgMode === "draw") {
       cgDrawing = true;
-      cgStroke = [{ x: box.fromX(pos.x), y: box.fromY(pos.y) }];
+      cgStroke = [{ x: Math.max(0, Math.min(1, box.fromX(pos.x))), y: box.fromY(pos.y) }];
       return;
     }
 
-    let hit = null;
-    let bestD = 16;
+    let hit = null, bestD = 16;
     state.cgUpper.forEach((p, idx) => {
       if (idx === 0 || idx === state.cgUpper.length - 1) return;
       const d = Math.hypot(pos.x - box.toX(p.x), pos.y - box.toY(p.y));
@@ -2233,15 +2358,13 @@
       ctx.save();
       const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.strokeStyle = "#059669";
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "#059669"; ctx.lineWidth = 2.4;
       ctx.beginPath();
       cgStroke.forEach((p, idx) => {
         if (idx === 0) ctx.moveTo(box.toX(p.x), box.toY(p.y));
         else ctx.lineTo(box.toX(p.x), box.toY(p.y));
       });
-      ctx.stroke();
-      ctx.restore();
+      ctx.stroke(); ctx.restore();
       return;
     }
 
@@ -2250,10 +2373,9 @@
     const i = cgDrag.idx;
     const minX = arr[i - 1].x + 0.02;
     const maxX = arr[i + 1].x - 0.02;
-    const nx = Math.max(minX, Math.min(maxX, box.fromX(pos.x)));
+    arr[i].x = Math.max(minX, Math.min(maxX, box.fromX(pos.x)));
     let ny = Math.max(-CG_YMAX + 0.01, Math.min(CG_YMAX - 0.01, box.fromY(pos.y)));
     if (state.cgSymmetric) ny = Math.max(0.002, ny);
-    arr[i].x = nx;
     arr[i].y = ny;
     enforceNoCross();
     clearActivePreset();
@@ -2269,11 +2391,8 @@
         if (state.cgSymmetric) {
           state.cgUpper = smoothed.map((p) => ({ x: p.x, y: Math.max(0, p.y) }));
           mirrorLowerFromUpper();
-        } else if (avgY >= 0) {
-          state.cgUpper = smoothed;
-        } else {
-          state.cgLower = smoothed;
-        }
+        } else if (avgY >= 0) state.cgUpper = smoothed;
+        else state.cgLower = smoothed;
         enforceNoCross();
         clearActivePreset();
       }
@@ -2307,433 +2426,6 @@
       renderCustomGeometry();
     }
   });
-
-  // ================ RENDER BEST THICKNESS FINDER ================
-  let optState = { bestTc: 6.0, valid: true };
-
-  function syncOptPresetButtons() {
-    document.getElementById("optPresetCargo").classList.toggle("btn-green", state.optWeight === 30);
-    document.getElementById("optPresetBalanced").classList.toggle("btn-green", state.optWeight === 60);
-    document.getElementById("optPresetLowDrag").classList.toggle("btn-green", state.optWeight === 85);
-  }
-
-  function findDragCutoffTc(maxDrag, M, alphaDeg, altKm, chord) {
-    if (maxDrag <= 0) return 15.0;
-    const dMin = wedgeDragForce(1.0, M, alphaDeg, altKm, chord);
-    if (dMin > maxDrag) return 1.0 - 1e-4;
-    const dMax = wedgeDragForce(15.0, M, alphaDeg, altKm, chord);
-    if (dMax <= maxDrag) return 15.0;
-    let lo = 1.0;
-    let hi = 15.0;
-    for (let i = 0; i < 48; i++) {
-      const mid = 0.5 * (lo + hi);
-      if (wedgeDragForce(mid, M, alphaDeg, altKm, chord) <= maxDrag) lo = mid;
-      else hi = mid;
-    }
-    return 0.5 * (lo + hi);
-  }
-
-  function costAtTc(tc, wD) {
-    return wD * Math.pow(tc / REF_TC, 2) + (1 - wD) * Math.pow(REF_TC / tc, 3);
-  }
-
-  function computeOptCurve() {
-    const wD = state.optWeight / 100;
-
-    // Exact continuous cutoffs
-    const lowCutRaw = state.optMinStiff > 0 ? BASE_TC * Math.cbrt(state.optMinStiff / 100) : 1.0;
-    const highCutRaw = findDragCutoffTc(state.optMaxDrag, state.M, state.alpha, state.altKm, state.chord);
-
-    const lowActive = state.optMinStiff > 0 && lowCutRaw > 1.0;
-    const highActive = state.optMaxDrag > 0 && highCutRaw < 15.0;
-    const safeLo = Math.max(1.0, lowCutRaw);
-    const safeHi = Math.min(15.0, highCutRaw);
-    const hasSafe = safeLo <= safeHi;
-
-    const pts = [];
-    let minValidCost = Infinity;
-    let bestTc = null;
-
-    for (let i = 0; i <= 140; i++) {
-      const tc = Math.round((1.0 + i * 0.1) * 10) / 10;
-      const r = wedgeAero(tc, state.M, state.alpha, state.altKm, state.chord);
-      const cost = costAtTc(tc, wD);
-      const passStiff = state.optMinStiff <= 0 || r.stiffPct >= state.optMinStiff - 1e-6;
-      const passDrag = state.optMaxDrag <= 0 || r.dw <= state.optMaxDrag + 1e-6;
-      const valid = passStiff && passDrag;
-      if (valid && cost < minValidCost) {
-        minValidCost = cost;
-        bestTc = tc;
-      }
-      pts.push({ tc, dw: r.dw, stiff: r.stiffPct, cost, valid, score: 0 });
-    }
-
-    // Handle very narrow feasible window falling strictly between 0.1% ticks
-    if (bestTc === null && hasSafe) {
-      bestTc = Math.round(0.5 * (safeLo + safeHi) * 10) / 10;
-      const clampedBest = Math.max(safeLo, Math.min(safeHi, bestTc));
-      minValidCost = costAtTc(clampedBest, wD);
-      bestTc = clampedBest;
-    }
-
-    // Fine continuous score samples strictly across [safeLo, safeHi] so curve meets red walls cleanly
-    const scoreCurve = [];
-    if (hasSafe && bestTc !== null) {
-      const steps = 160;
-      const span = safeHi - safeLo;
-      if (span < 1e-4) {
-        scoreCurve.push({ tc: safeLo, score: 100 });
-      } else {
-        for (let i = 0; i <= steps; i++) {
-          const tc = safeLo + (i / steps) * span;
-          const sc = Math.min(100, 100 * (minValidCost / costAtTc(tc, wD)));
-          scoreCurve.push({ tc, score: sc });
-        }
-      }
-      for (const p of pts) {
-        p.score = p.valid ? Math.min(100, 100 * (minValidCost / p.cost)) : 0;
-      }
-    }
-
-    return {
-      pts, scoreCurve, bestTc, minValidCost,
-      lowCutRaw, highCutRaw, lowActive, highActive, safeLo, safeHi, hasSafe, wD
-    };
-  }
-
-  function renderOptimizer() {
-    syncOptPresetButtons();
-    document.getElementById("optWeightBadge").textContent = `${state.optWeight}% Drag / ${100 - state.optWeight}% Stiffness`;
-    document.getElementById("optMinStiffVal").textContent = state.optMinStiff === 0 ? "Off (0%)" : `${state.optMinStiff}% min`;
-    document.getElementById("optMaxDragVal").textContent = state.optMaxDrag === 0 ? "Off" : `≤ ${state.optMaxDrag} N/m`;
-
-    const data = computeOptCurve();
-    const warn = document.getElementById("optWarning");
-    const loadBtn = document.getElementById("optLoadBtn");
-    const zoneSum = document.getElementById("optZoneSummary");
-
-    // Populate exact live safe/blocked summary strip
-    const chips = [];
-    if (data.lowActive) {
-      const cap = Math.min(15.0, data.lowCutRaw);
-      chips.push(`<span class="badge badge-red">Left Blocked: &lt; ${cap.toFixed(1)}% (Stiffness &lt; ${state.optMinStiff}%)</span>`);
-    }
-    if (data.hasSafe) {
-      const label = (!data.lowActive && !data.highActive)
-        ? "Safe Zone: 1.0% – 15.0% (All Allowed)"
-        : `Safe Zone: ${data.safeLo.toFixed(1)}% – ${data.safeHi.toFixed(1)}%`;
-      chips.push(`<span class="badge badge-green">${label}</span>`);
-    } else {
-      chips.push(`<span class="badge badge-red">Safe Zone: None (Guardrails Overlap)</span>`);
-    }
-    if (data.highActive) {
-      const flr = Math.max(1.0, data.highCutRaw);
-      chips.push(`<span class="badge badge-red">Right Blocked: &gt; ${flr.toFixed(1)}% (Drag &gt; ${state.optMaxDrag} N/m)</span>`);
-    }
-    zoneSum.innerHTML = chips.join("");
-
-    if (!data.hasSafe || data.bestTc === null) {
-      optState = { bestTc: state.tc, valid: false };
-      warn.style.display = "block";
-      warn.textContent = "No thickness between 1.0% and 15.0% satisfies both guardrails right now. Lower Min Stiffness or raise Max Drag.";
-      document.getElementById("optBestTc").textContent = "None";
-      document.getElementById("optBestScore").textContent = "No valid profile";
-      document.getElementById("optBestStats").textContent = "Adjust guardrails to reopen a green safe window.";
-      document.getElementById("optBestNote").textContent = "";
-      loadBtn.disabled = true;
-    } else {
-      warn.style.display = "none";
-      loadBtn.disabled = false;
-      optState = { bestTc: data.bestTc, valid: true };
-      const bestAero = wedgeAero(data.bestTc, state.M, state.alpha, state.altKm, state.chord);
-      const curInSafe = state.tc >= data.safeLo - 1e-6 && state.tc <= data.safeHi + 1e-6;
-      const curScore = curInSafe ? Math.min(100, 100 * (data.minValidCost / costAtTc(state.tc, data.wD))) : 0;
-
-      document.getElementById("optBestTc").textContent = `${data.bestTc.toFixed(1)}%`;
-      document.getElementById("optBestScore").textContent = `Fit Score: 100 / 100`;
-      document.getElementById("optBestStats").textContent =
-        `Drag: ${bestAero.dw.toFixed(1)} N/m · Stiffness vs 8%: ${bestAero.stiffPct.toFixed(1)}%`;
-
-      if (!curInSafe) {
-        document.getElementById("optBestNote").textContent = `Your ${state.tc.toFixed(1)}% is inside a red blocked zone.`;
-      } else if (Math.abs(state.tc - data.bestTc) < 0.05) {
-        document.getElementById("optBestNote").textContent = `Your ${state.tc.toFixed(1)}% scores 100/100 — right at the peak!`;
-      } else {
-        const shown = curScore >= 99.95 ? "99.9" : curScore.toFixed(1);
-        document.getElementById("optBestNote").textContent =
-          `Your current ${state.tc.toFixed(1)}% scores ${shown}/100 vs peak ${data.bestTc.toFixed(1)}%.`;
-      }
-    }
-
-    drawOptTradeCanvas(data);
-    drawOptScoreCanvas(data);
-  }
-
-  function drawOptZonesAndCutoffs(ctx, pad, pw, ph, data, mapX) {
-    // 1. Single uniform green safe zone + uniform red blocked zones
-    if (!data.hasSafe) {
-      ctx.fillStyle = "rgba(220, 38, 38, 0.16)";
-      ctx.fillRect(pad.l, pad.t, pw, ph);
-      drawPill(ctx, "No valid thickness — loosen guardrails", pad.l + pw * 0.5, pad.t + ph * 0.5, "rgba(255,255,255,0.92)", "#dc2626", "#991b1b", pad.l + 4, pad.l + pw - 4);
-      return;
-    }
-
-    const xLo = mapX(data.safeLo);
-    const xHi = mapX(data.safeHi);
-
-    if (data.lowActive && xLo > pad.l) {
-      ctx.fillStyle = "rgba(220, 38, 38, 0.15)";
-      ctx.fillRect(pad.l, pad.t, xLo - pad.l, ph);
-    }
-
-    // One uniform green shade for the entire allowed window
-    ctx.fillStyle = "rgba(5, 150, 105, 0.11)";
-    ctx.fillRect(xLo, pad.t, Math.max(0, xHi - xLo), ph);
-
-    if (data.highActive && xHi < pad.l + pw) {
-      ctx.fillStyle = "rgba(220, 38, 38, 0.15)";
-      ctx.fillRect(xHi, pad.t, pad.l + pw - xHi, ph);
-    }
-
-    // 2. Subtle horizontal dashed gridlines (4 equal divisions)
-    ctx.save();
-    ctx.strokeStyle = "rgba(100, 116, 139, 0.22)";
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
-    for (let i = 1; i <= 4; i++) {
-      const gy = pad.t + ph * (1 - i / 4);
-      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
-    }
-    ctx.restore();
-
-    // 3. Exact red dashed cutoff boundaries & crisp pill labels
-    if (data.lowActive && data.safeLo > 1.0 && data.safeLo < 15.0) {
-      ctx.save();
-      ctx.strokeStyle = "#dc2626";
-      ctx.lineWidth = 1.8;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath(); ctx.moveTo(xLo, pad.t); ctx.lineTo(xLo, pad.t + ph); ctx.stroke();
-      ctx.restore();
-
-      const leftW = xLo - pad.l;
-      const lbl = leftW >= 115 ? `Min: ${data.safeLo.toFixed(1)}% (<${state.optMinStiff}%)` : `Min: ${data.safeLo.toFixed(1)}%`;
-      const cx = leftW >= 80 ? pad.l + leftW * 0.5 : xLo;
-      drawPill(ctx, lbl, cx, pad.t + 20, "rgba(255,255,255,0.95)", "#dc2626", "#991b1b", pad.l + 4, pad.l + pw - 4);
-    }
-
-    if (data.highActive && data.safeHi > 1.0 && data.safeHi < 15.0) {
-      ctx.save();
-      ctx.strokeStyle = "#dc2626";
-      ctx.lineWidth = 1.8;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath(); ctx.moveTo(xHi, pad.t); ctx.lineTo(xHi, pad.t + ph); ctx.stroke();
-      ctx.restore();
-
-      const rightW = pad.l + pw - xHi;
-      const lbl = rightW >= 122 ? `Max: ${data.safeHi.toFixed(1)}% (>${state.optMaxDrag})` : `Max: ${data.safeHi.toFixed(1)}%`;
-      const cx = rightW >= 80 ? xHi + rightW * 0.5 : xHi;
-      drawPill(ctx, lbl, cx, pad.t + ph - 20, "rgba(255,255,255,0.95)", "#dc2626", "#991b1b", pad.l + 4, pad.l + pw - 4);
-    }
-  }
-
-  function drawOptTradeCanvas(data) {
-    const canvas = document.getElementById("optTradeCanvas");
-    const { ctx, w, h } = prepCanvas(canvas, 295);
-    const pad = OPT_TRADE_PAD;
-    const pw = w - pad.l - pad.r;
-    const ph = h - pad.t - pad.b;
-
-    const maxD = Math.max(...data.pts.map((p) => p.dw)) * 1.06;
-    const maxS = Math.max(...data.pts.map((p) => p.stiff)) * 1.06;
-    const mapX = (tc) => pad.l + ((tc - 1) / 14) * pw;
-    const mapYD = (d) => pad.t + ph * (1 - d / maxD);
-    const mapYS = (s) => pad.t + ph * (1 - s / maxS);
-
-    drawOptZonesAndCutoffs(ctx, pad, pw, ph, data, mapX);
-
-    // Axes border (left, bottom, right)
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph);
-    ctx.lineTo(pad.l + pw, pad.t + ph);
-    ctx.lineTo(pad.l + pw, pad.t);
-    ctx.stroke();
-
-    // Drag curve (Blue)
-    ctx.strokeStyle = "#1d4ed8";
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    data.pts.forEach((p, i) => {
-      if (i === 0) ctx.moveTo(mapX(p.tc), mapYD(p.dw));
-      else ctx.lineTo(mapX(p.tc), mapYD(p.dw));
-    });
-    ctx.stroke();
-
-    // Stiffness curve (Green)
-    ctx.strokeStyle = "#059669";
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    data.pts.forEach((p, i) => {
-      if (i === 0) ctx.moveTo(mapX(p.tc), mapYS(p.stiff));
-      else ctx.lineTo(mapX(p.tc), mapYS(p.stiff));
-    });
-    ctx.stroke();
-
-    // Selected t/c marker line + dots + top pill
-    const sx = mapX(state.tc);
-    const cur = data.pts.reduce((a, b) => Math.abs(b.tc - state.tc) < Math.abs(a.tc - state.tc) ? b : a);
-    ctx.save();
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 1.3;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.moveTo(sx, pad.t); ctx.lineTo(sx, pad.t + ph); ctx.stroke();
-    ctx.restore();
-
-    ctx.beginPath(); ctx.arc(sx, mapYD(cur.dw), 4.8, 0, Math.PI * 2);
-    ctx.fillStyle = "#1d4ed8"; ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4; ctx.stroke();
-
-    ctx.beginPath(); ctx.arc(sx, mapYS(cur.stiff), 4.8, 0, Math.PI * 2);
-    ctx.fillStyle = "#059669"; ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4; ctx.stroke();
-
-    drawPill(ctx, `Selected: ${state.tc.toFixed(1)}%`, sx, 16, "#f1f5f9", "#64748b", "#0f172a", pad.l, pad.l + pw);
-
-    // Left Y-axis ticks (Wave Drag)
-    ctx.fillStyle = "#1d4ed8";
-    ctx.font = "600 10.5px sans-serif";
-    ctx.textAlign = "right";
-    for (let i = 0; i <= 4; i++) {
-      const val = (maxD * i) / 4;
-      const y = pad.t + ph * (1 - i / 4);
-      ctx.fillText(Math.round(val).toString(), pad.l - 7, y + 4);
-    }
-
-    // Right Y-axis ticks (Stiffness %)
-    ctx.fillStyle = "#047857";
-    ctx.textAlign = "left";
-    for (let i = 0; i <= 4; i++) {
-      const val = (maxS * i) / 4;
-      const y = pad.t + ph * (1 - i / 4);
-      ctx.fillText(Math.round(val) + "%", pad.l + pw + 7, y + 4);
-    }
-
-    // Rotated Y-axis titles
-    drawRotatedYLabel(ctx, "Wave Drag D′w (N/m) — lower is better", 15, pad.t + ph * 0.5, "#1d4ed8", "left");
-    drawRotatedYLabel(ctx, "Stiffness I / I₈% (%) — higher is better", w - 15, pad.t + ph * 0.5, "#047857", "right");
-
-    // X-axis ticks & title
-    ctx.fillStyle = "#475569";
-    ctx.font = "11px sans-serif";
-    ctx.textAlign = "center";
-    for (const tk of [1, 4, 6, 8, 12, 15]) {
-      ctx.fillText(tk + "%", mapX(tk), pad.t + ph + 16);
-    }
-    ctx.font = "bold 11px sans-serif";
-    ctx.fillText("Thickness-to-Chord Ratio (t/c)", pad.l + pw * 0.5, h - 9);
-    ctx.textAlign = "left";
-  }
-
-  function drawOptScoreCanvas(data) {
-    const canvas = document.getElementById("optScoreCanvas");
-    const { ctx, w, h } = prepCanvas(canvas, 295);
-    const pad = OPT_SCORE_PAD;
-    const pw = w - pad.l - pad.r;
-    const ph = h - pad.t - pad.b;
-
-    const mapX = (tc) => pad.l + ((tc - 1) / 14) * pw;
-    const mapY = (sc) => pad.t + ph * (1 - sc / 100);
-
-    drawOptZonesAndCutoffs(ctx, pad, pw, ph, data, mapX);
-
-    // Axes
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph);
-    ctx.lineTo(pad.l + pw, pad.t + ph);
-    ctx.stroke();
-
-    // Smooth fit-score curve strictly inside exact safe window
-    if (data.scoreCurve.length > 1) {
-      ctx.strokeStyle = "#059669";
-      ctx.lineWidth = 2.7;
-      ctx.beginPath();
-      data.scoreCurve.forEach((p, i) => {
-        if (i === 0) ctx.moveTo(mapX(p.tc), mapY(p.score));
-        else ctx.lineTo(mapX(p.tc), mapY(p.score));
-      });
-      ctx.stroke();
-    }
-
-    // Optimal Peak Marker & Top Pill
-    if (data.hasSafe && data.bestTc !== null) {
-      const px = mapX(data.bestTc);
-      ctx.beginPath(); ctx.arc(px, mapY(100), 5.8, 0, Math.PI * 2);
-      ctx.fillStyle = "#059669"; ctx.fill();
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6; ctx.stroke();
-
-      drawPill(ctx, `Best: ${data.bestTc.toFixed(1)}% (100/100)`, px, 16, "#dcfce7", "#059669", "#047857", pad.l, pad.l + pw);
-    }
-
-    // Selected t/c marker
-    const curInSafe = data.hasSafe && state.tc >= data.safeLo - 1e-6 && state.tc <= data.safeHi + 1e-6;
-    if (curInSafe) {
-      const curScore = Math.min(100, 100 * (data.minValidCost / costAtTc(state.tc, data.wD)));
-      const sx = mapX(state.tc);
-      ctx.save();
-      ctx.strokeStyle = "rgba(29,78,216,0.45)";
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(sx, pad.t); ctx.lineTo(sx, pad.t + ph); ctx.stroke();
-      ctx.restore();
-
-      ctx.beginPath(); ctx.arc(sx, mapY(curScore), 4.6, 0, Math.PI * 2);
-      ctx.fillStyle = "#1d4ed8"; ctx.fill();
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.stroke();
-    }
-
-    // Left Y-axis ticks (0–100)
-    ctx.fillStyle = "#334155";
-    ctx.font = "600 10.5px sans-serif";
-    ctx.textAlign = "right";
-    for (const sc of [0, 25, 50, 75, 100]) {
-      ctx.fillText(String(sc), pad.l - 8, mapY(sc) + 4);
-    }
-
-    // Rotated Y-axis title
-    drawRotatedYLabel(ctx, "Fit Score (0–100) — higher is better", 15, pad.t + ph * 0.5, "#334155", "left");
-
-    // X-axis ticks & title
-    ctx.fillStyle = "#475569";
-    ctx.font = "11px sans-serif";
-    ctx.textAlign = "center";
-    for (const tk of [1, 4, 6, 8, 12, 15]) {
-      ctx.fillText(tk + "%", mapX(tk), pad.t + ph + 16);
-    }
-    ctx.font = "bold 11px sans-serif";
-    ctx.fillText("Thickness-to-Chord Ratio (t/c)", pad.l + pw * 0.5, h - 9);
-    ctx.textAlign = "left";
-  }
-
-  function bindOptChartClick(id, padObj) {
-    const c = document.getElementById(id);
-    let down = false;
-    const pick = (e) => {
-      const r = c.getBoundingClientRect();
-      const frac = Math.max(0, Math.min(1, (e.clientX - r.left - padObj.l) / (r.width - padObj.l - padObj.r)));
-      state.tc = Math.round((1 + frac * 14) * 10) / 10;
-      renderOptimizer();
-      if (state.activeTab === "simulator") renderSimulator();
-    };
-    c.addEventListener("pointerdown", (e) => { down = true; c.setPointerCapture(e.pointerId); pick(e); });
-    c.addEventListener("pointermove", (e) => { if (down) pick(e); });
-    c.addEventListener("pointerup", () => { down = false; });
-    c.addEventListener("pointercancel", () => { down = false; });
-  }
-  bindOptChartClick("optTradeCanvas", OPT_TRADE_PAD);
-  bindOptChartClick("optScoreCanvas", OPT_SCORE_PAD);
 
   // ================ RENDER COMPARE TABLE ================
   function renderCompareTable() {
@@ -2810,22 +2502,12 @@
     renderSimulator();
   });
   document.querySelectorAll("[data-set-tc]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.tc = parseFloat(btn.dataset.setTc); renderSimulator();
-    });
+    btn.addEventListener("click", () => { state.tc = parseFloat(btn.dataset.setTc); renderSimulator(); });
   });
-  document.getElementById("simM").addEventListener("input", (e) => {
-    state.M = parseFloat(e.target.value); renderSimulator();
-  });
-  document.getElementById("simAlpha").addEventListener("input", (e) => {
-    state.alpha = parseFloat(e.target.value); renderSimulator();
-  });
-  document.getElementById("simChord").addEventListener("input", (e) => {
-    state.chord = parseFloat(e.target.value); renderSimulator();
-  });
-  document.getElementById("simAlt").addEventListener("input", (e) => {
-    state.altKm = parseFloat(e.target.value); renderSimulator();
-  });
+  document.getElementById("simM").addEventListener("input", (e) => { state.M = parseFloat(e.target.value); renderSimulator(); });
+  document.getElementById("simAlpha").addEventListener("input", (e) => { state.alpha = parseFloat(e.target.value); renderSimulator(); });
+  document.getElementById("simChord").addEventListener("input", (e) => { state.chord = parseFloat(e.target.value); renderSimulator(); });
+  document.getElementById("simAlt").addEventListener("input", (e) => { state.altKm = parseFloat(e.target.value); renderSimulator(); });
   document.getElementById("simResetBtn").addEventListener("click", () => {
     state.tc = 6.0; state.M = 2.0; state.alpha = 0.0; state.chord = 1.0; state.altKm = 15.0;
     document.getElementById("simM").value = "2.0";
@@ -2836,19 +2518,14 @@
   });
   document.getElementById("simPinBtn").addEventListener("click", (e) => {
     const exists = state.pinnedRows.some((p) => p.type === "wedge" && Math.abs(p.tc - state.tc) < 0.05);
-    if (!exists && ![4, 6, 8].includes(state.tc)) {
-      state.pinnedRows.push({ type: "wedge", tc: state.tc });
-    }
+    if (!exists && ![4, 6, 8].includes(state.tc)) state.pinnedRows.push({ type: "wedge", tc: state.tc });
     const btn = e.currentTarget;
     btn.textContent = exists ? "Already pinned" : "✓ Pinned!";
     setTimeout(() => { btn.textContent = "+ Pin to Compare"; }, 1200);
   });
 
   document.querySelectorAll("[data-cg-preset]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      loadCgPreset(btn.dataset.cgPreset);
-      renderCustomGeometry();
-    });
+    btn.addEventListener("click", () => { loadCgPreset(btn.dataset.cgPreset); renderCustomGeometry(); });
   });
 
   const setCgMode = (mode) => {
@@ -2870,6 +2547,14 @@
     if (state.cgSymmetric) mirrorLowerFromUpper();
     renderCustomGeometry();
   });
+  document.getElementById("cgShowFlow").addEventListener("change", (e) => {
+    state.cgShowFlow = e.target.checked;
+    renderCustomGeometry();
+  });
+  document.getElementById("cgShowPressure").addEventListener("change", (e) => {
+    state.cgShowPressure = e.target.checked;
+    renderCustomGeometry();
+  });
 
   document.getElementById("cgNormalizeBtn").addEventListener("click", () => {
     let maxT = 0;
@@ -2877,9 +2562,8 @@
       const x = i / 100;
       maxT = Math.max(maxT, interpPoly(state.cgUpper, x) - interpPoly(state.cgLower, x));
     }
-    if (maxT < 1e-4) {
-      loadCgPreset("wedge50");
-    } else {
+    if (maxT < 1e-4) loadCgPreset("wedge50");
+    else {
       const scale = 0.06 / maxT;
       state.cgUpper = state.cgUpper.map((p) => ({ x: p.x, y: p.y * scale }));
       state.cgLower = state.cgLower.map((p) => ({ x: p.x, y: p.y * scale }));
@@ -2910,41 +2594,18 @@
       lower: clonePts(state.cgLower)
     });
     const btn = e.currentTarget;
-    btn.textContent = "✓ Pinned to Compare Table";
-    setTimeout(() => { btn.textContent = "+ Pin Shape to Compare Table"; }, 1400);
+    btn.textContent = "✓ Pinned!";
+    setTimeout(() => { btn.textContent = "+ Pin to Compare Table"; }, 1400);
   });
 
   document.getElementById("cgCopyBtn").addEventListener("click", (e) => {
     const cr = analyzeCustom(state.cgUpper, state.cgLower, state.M, state.alpha, state.altKm, state.chord);
-    const text = `Custom Geometry @ M=${state.M.toFixed(2)}, α=${state.alpha.toFixed(1)}°, ${state.altKm.toFixed(1)} km, c=${state.chord.toFixed(1)} m | max t/c=${cr.maxTcPct.toFixed(1)}% at ${(cr.peakX * 100).toFixed(0)}% chord | Cdw=${cr.cdw.toFixed(5)} | D'w=${cr.dw.toFixed(1)} N/m (${cr.diffPct >= 0 ? "+" : ""}${cr.diffPct.toFixed(1)}% vs 6% wedge) | Stiffness=${cr.stiffPct.toFixed(1)}% of 8%`;
+    const compPct = cr.dw > 0.05 ? Math.round((cr.compDw / cr.dw) * 100) : 0;
+    const text = `Custom Geometry @ M=${state.M.toFixed(2)}, α=${state.alpha.toFixed(1)}°, ${state.altKm.toFixed(1)} km, c=${state.chord.toFixed(1)} m | max t/c=${cr.maxTcPct.toFixed(1)}% at ${(cr.peakX * 100).toFixed(0)}% chord | D'w=${cr.dw.toFixed(1)} N/m (${cr.diffPct >= 0 ? "+" : ""}${cr.diffPct.toFixed(1)}% vs 6% wedge) | Drag split: ${compPct}% front push / ${100 - compPct}% rear suction | Stiffness=${cr.stiffPct.toFixed(1)}% of 8%`;
     navigator.clipboard?.writeText(text).catch(() => {});
     const btn = e.currentTarget;
     btn.textContent = "✓ Copied";
     setTimeout(() => { btn.textContent = "Copy Results"; }, 1200);
-  });
-
-  document.getElementById("optWeight").addEventListener("input", (e) => {
-    state.optWeight = parseInt(e.target.value, 10); renderOptimizer();
-  });
-  document.getElementById("optMinStiff").addEventListener("input", (e) => {
-    state.optMinStiff = parseInt(e.target.value, 10); renderOptimizer();
-  });
-  document.getElementById("optMaxDrag").addEventListener("input", (e) => {
-    state.optMaxDrag = parseInt(e.target.value, 10); renderOptimizer();
-  });
-  document.getElementById("optPresetCargo").addEventListener("click", () => {
-    state.optWeight = 30; document.getElementById("optWeight").value = "30"; renderOptimizer();
-  });
-  document.getElementById("optPresetBalanced").addEventListener("click", () => {
-    state.optWeight = 60; document.getElementById("optWeight").value = "60"; renderOptimizer();
-  });
-  document.getElementById("optPresetLowDrag").addEventListener("click", () => {
-    state.optWeight = 85; document.getElementById("optWeight").value = "85"; renderOptimizer();
-  });
-  document.getElementById("optLoadBtn").addEventListener("click", () => {
-    if (!optState.valid) return;
-    state.tc = Math.round(optState.bestTc * 10) / 10;
-    switchTab("simulator");
   });
 
   document.getElementById("cmpClearBtn").addEventListener("click", () => {
@@ -2956,17 +2617,21 @@
     if (state.activeTab === "overview") renderOverview();
     else if (state.activeTab === "simulator") renderSimulator();
     else if (state.activeTab === "custom") renderCustomGeometry();
-    else if (state.activeTab === "optimizer") renderOptimizer();
     else if (state.activeTab === "compare") renderCompareTable();
   }
 
   window.addEventListener("resize", () => renderActiveTab());
 
   function animate() {
-    if (!state.paused && state.activeTab === "simulator") {
+    if (!state.paused) {
       flowOffset = (flowOffset + 0.9 * (state.M / 2.0)) % 22;
-      const res = wedgeAero(state.tc, state.M, state.alpha, state.altKm, state.chord);
-      drawFlowCanvas(res);
+      if (state.activeTab === "simulator") {
+        const res = wedgeAero(state.tc, state.M, state.alpha, state.altKm, state.chord);
+        drawFlowCanvas(res);
+      } else if (state.activeTab === "custom" && state.cgShowFlow && !cgDrawing) {
+        const res = analyzeCustom(state.cgUpper, state.cgLower, state.M, state.alpha, state.altKm, state.chord);
+        drawCustomCanvas(res);
+      }
     }
     requestAnimationFrame(animate);
   }

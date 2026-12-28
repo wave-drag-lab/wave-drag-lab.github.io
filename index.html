@@ -304,6 +304,28 @@
   }
   .range-ends { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--ink-muted); margin-top: -2px; }
 
+  /* Compact Flight Strip in Custom Geometry */
+  .flight-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+  .flight-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .flight-item input[type="range"] { width: 130px; height: 18px; }
+  .flight-item input[type="number"] { width: 66px; padding: 3px 5px; font-size: 0.8rem; }
+
   .metric-card {
     background: var(--surface-alt);
     border: 1px solid var(--border);
@@ -558,7 +580,7 @@
     <span class="eyebrow">Topic A12 · Interactive Aerospace Engineering Lab</span>
     <h1 id="ov-heading">Explore Geometry Changes to Reduce Supersonic Wave Drag</h1>
     <p class="lead">
-      Draw or build any 2D supersonic airfoil and watch <strong>how wave drag actually forms</strong>—oblique shock compression pushing back on front faces,
+      Draw or build any 2D supersonic airfoil, adjust Mach speed live, and watch <strong>how wave drag actually forms</strong>—oblique shock compression pushing back on front faces,
       <strong>Prandtl–Meyer expansion suction</strong> pulling back on rear faces, and zero drag on flat midsections. Anchored to a verified <strong>6.0% symmetric double-wedge</strong> baseline at
       <strong>M<sub>&infin;</sub> = 2.0</strong>, <strong>&alpha; = 0&deg;</strong>, and <strong>15 km ISA altitude</strong>
       (P<sub>&infin;</sub> = 12,111 Pa, &gamma; = 1.4, q<sub>&infin;</sub> = 33,910.8 Pa).
@@ -606,12 +628,12 @@
       <h3>What You Can Explore Live</h3>
       <div class="grid-3 mt-12">
         <div class="card-muted">
-          <strong>1. Custom Geometry &amp; Flow</strong>
-          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Sketch freehand or drag corners to see live streamlines, oblique shocks, expansion fans, and detached bow-shock warnings.</p>
+          <strong>1. Custom Geometry &amp; Live Mach</strong>
+          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Sketch freehand or drag corners while tuning Mach speed directly on the page to see oblique shocks, expansion fans, and bow-shock limits.</p>
         </div>
         <div class="card-muted">
-          <strong>2. Live Prandtl–Meyer Readout</strong>
-          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Trace exact shock–expansion Mach numbers (M<sub>1</sub> &rarr; M<sub>2</sub> &rarr; M<sub>3</sub> &hellip;), &nu;(M), pressure ratios, and SE vs. linearized wave drag.</p>
+          <strong>2. On-Canvas Prandtl–Meyer Machs</strong>
+          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">See local Mach numbers (M<sub>1</sub> &rarr; M<sub>2</sub> &rarr; M<sub>3</sub> &hellip;) displayed directly above each region in the workspace and in the station table.</p>
         </div>
         <div class="card-muted">
           <strong>3. Verified Baseline Scaling</strong>
@@ -626,7 +648,7 @@
     <span class="eyebrow">Parametric Double-Wedge Control Baseline</span>
     <h2 id="sim-heading">Interactive Supersonic Wave Drag &amp; Shock Visualizer</h2>
     <p class="lead">
-      Slide or type any thickness value from 1.0% to 15.0% to inspect live oblique shock angles, expansion fans, surface pressure coefficients, wave drag, and bending stiffness. Changes to Mach, &alpha;, chord, and altitude sync automatically into <strong>Custom Geometry</strong>.
+      Slide or type any thickness value from 1.0% to 15.0% to inspect live oblique shock angles, expansion fans, surface pressure coefficients, wave drag, and bending stiffness. Changes to Mach, &alpha;, chord, and altitude sync automatically with <strong>Custom Geometry</strong>.
     </p>
 
     <div class="sim-layout">
@@ -765,9 +787,7 @@
     <span class="eyebrow">Geometry-Change, Drag Formation &amp; Prandtl–Meyer Sandbox</span>
     <h2 id="cg-heading">Build or Draw Any Airfoil — Watch How Wave Drag Forms</h2>
     <p class="lead">
-      Drag corners or draw freehand to see <strong>live streamlines, shocks, Prandtl–Meyer expansion fans, exact Mach numbers, and where drag builds up</strong> across your shape.
-      Red faces show <strong>high-pressure compression pushing back</strong>; blue faces show <strong>low-pressure suction pulling back</strong>; flat midsections create nearly zero drag.
-      Synced to Simulator flight conditions (<span id="cgSyncBadge">M = 2.00, &alpha; = 0.0&deg;, 15.0 km, c = 1.0 m</span>).
+      Drag corners or draw freehand, tune freestream Mach speed right here, and watch <strong>local Prandtl–Meyer Mach numbers (M<sub>1</sub> &rarr; M<sub>2</sub> &rarr; M<sub>3</sub> &hellip;)</strong>, shocks, expansion fans, and pressure drag update live inside the workspace.
     </p>
 
     <div class="card mb-12">
@@ -778,6 +798,24 @@
         <button type="button" class="btn btn-sm btn-chip" data-cg-preset="wedge70">Aft-Peak (70%)</button>
         <button type="button" class="btn btn-sm btn-chip" data-cg-preset="biconvex">Biconvex Arc</button>
         <button type="button" class="btn btn-sm btn-chip" data-cg-preset="hex">Hexagonal / Flat-Mid (40%)</button>
+      </div>
+
+      <!-- DIRECT MACH & AOA CONTROLS INSIDE CUSTOM GEOMETRY -->
+      <div class="flight-strip" role="group" aria-label="Flow Conditions">
+        <div class="flight-item">
+          <label for="cgM">Freestream Mach (M<sub>&infin;</sub>):</label>
+          <input type="range" id="cgM" min="1.2" max="5.0" step="0.05" value="2.0" />
+          <input type="number" id="cgMNum" min="1.2" max="5.0" step="0.05" value="2.00" aria-label="Freestream Mach number" />
+          <button type="button" class="btn btn-sm" data-set-mach="1.5">M 1.5</button>
+          <button type="button" class="btn btn-sm" data-set-mach="2.0">M 2.0</button>
+          <button type="button" class="btn btn-sm" data-set-mach="3.0">M 3.0</button>
+        </div>
+        <div class="flight-item">
+          <label for="cgAlpha">AoA (&alpha;):</label>
+          <input type="range" id="cgAlpha" min="-10" max="10" step="0.5" value="0" />
+          <span class="control-val" id="cgAlphaVal">0.0&deg;</span>
+        </div>
+        <span class="text-muted" id="cgSyncBadge" style="font-size:0.74rem;margin-left:auto;">15.0 km ISA · c = 1.0 m</span>
       </div>
 
       <div class="toolbar-inline" style="margin-bottom:8px;">
@@ -795,6 +833,10 @@
           <input type="checkbox" id="cgShowPressure" checked />
           Show Pressure &amp; Drag
         </label>
+        <label class="checkbox-pill">
+          <input type="checkbox" id="cgShowMachLabels" checked />
+          Show P–M Machs on Canvas
+        </label>
         <button type="button" class="btn btn-sm" id="cgNormalizeBtn">Normalize to 6.0% t/c</button>
         <button type="button" class="btn btn-sm" id="cgClearBtn">Reset to 6.0% Wedge</button>
         <button type="button" class="btn btn-sm btn-green" id="cgPinBtn">+ Pin to Compare Table</button>
@@ -806,16 +848,16 @@
       </div>
 
       <div class="canvas-wrap">
-        <canvas id="customCanvas" width="1100" height="350"></canvas>
+        <canvas id="customCanvas" width="1100" height="365"></canvas>
       </div>
       <div class="legend" style="margin-top:8px;">
         <span class="legend-item"><span class="swatch-line" style="background:#dc2626;"></span>Oblique Shock / Compression Push (+C<sub>p</sub>)</span>
         <span class="legend-item"><span class="swatch-line" style="background:#2563eb;"></span>Prandtl–Meyer Fan / Suction Pull (&minus;C<sub>p</sub>)</span>
-        <span class="legend-item"><span class="swatch-line" style="background:#64748b;"></span>Illustrative Streamlines / Flat Neutral Surface</span>
+        <span class="legend-item"><span class="swatch" style="background:#dbeafe;border:1px solid #1d4ed8;"></span>Local P–M Mach Badge (M<sub>2</sub>, M<sub>3</sub>&hellip;)</span>
         <span class="legend-item"><span class="swatch-line" style="background:#94a3b8;border-top:2px dashed #64748b;height:0;"></span>6.0% Double-Wedge Ref.</span>
       </div>
       <div class="text-muted" style="font-size:0.72rem;margin-top:5px;">
-        Illustrative linearized flow streamlines &amp; wave rays show where compression shocks and Prandtl–Meyer fans form (vertical axis exaggerated for editing; exact Mach and pressure values are computed below).
+        Illustrative streamlines &amp; wave rays show where shocks and Prandtl–Meyer fans form; the M<sub>1</sub>, M<sub>2</sub>, M<sub>3</sub>&hellip; badges at the top of the workspace display exact local Mach numbers from oblique shock &theta;&ndash;&beta;&ndash;M and isentropic Prandtl–Meyer equations.
       </div>
     </div>
 
@@ -1275,7 +1317,6 @@
       });
     }
 
-    // Trailing-edge turn back toward freestream (theta = 0)
     const dThTe = 0 - prevTh;
     let teWave = "None";
     let teType = "flat";
@@ -1368,6 +1409,7 @@
     cgSymmetric: true,
     cgShowFlow: true,
     cgShowPressure: true,
+    cgShowMachLabels: true,
     cgPmSurface: "upper",
     cgPreset: "wedge50",
     cgUpper: [],
@@ -1699,7 +1741,9 @@
 
     document.getElementById("simTc").value = state.tc.toFixed(1);
     document.getElementById("simTcNum").value = state.tc.toFixed(1);
+    document.getElementById("simM").value = state.M.toFixed(2);
     document.getElementById("simMVal").textContent = state.M.toFixed(2);
+    document.getElementById("simAlpha").value = state.alpha.toFixed(1);
     document.getElementById("simAlphaVal").textContent = state.alpha.toFixed(1) + "°";
     document.getElementById("simChordVal").textContent = state.chord.toFixed(1) + " m";
     document.getElementById("simAltVal").textContent = state.altKm.toFixed(1) + " km";
@@ -1884,8 +1928,8 @@
   }
 
   // ================ RENDER CUSTOM GEOMETRY & PRANDTL-MEYER ================
-  const cgPad = { l: 58, r: 30, t: 22, b: 36 };
-  const CG_XMIN = -0.08;
+  const cgPad = { l: 58, r: 30, t: 32, b: 38 };
+  const CG_XMIN = -0.09;
   const CG_XMAX = 1.12;
   const CG_YMAX = 0.14;
 
@@ -1960,7 +2004,6 @@
       warnEl.style.display = "none";
     }
 
-    // Build visual station chain pills
     const chainEl = document.getElementById("cgPmChain");
     const waveClass = (t) => t === "shock" ? "pm-wave-shock" : t === "fan" ? "pm-wave-fan" : "pm-wave-flat";
     const chainParts = [`<span class="pm-node">M<sub>1</sub> = ${state.M.toFixed(2)}</span>`];
@@ -2006,7 +2049,6 @@
     }
     chainEl.innerHTML = chainParts.join("");
 
-    // Select compact table rows (all segments if ≤ 8, else 5 representative stations)
     let rowsToShow = se.regions;
     let sampled = false;
     if (se.regions.length > 8) {
@@ -2041,8 +2083,11 @@
   }
 
   function renderCustomGeometry() {
-    document.getElementById("cgSyncBadge").textContent =
-      `M = ${state.M.toFixed(2)}, α = ${state.alpha.toFixed(1)}°, ${state.altKm.toFixed(1)} km, c = ${state.chord.toFixed(1)} m`;
+    document.getElementById("cgM").value = state.M.toFixed(2);
+    document.getElementById("cgMNum").value = state.M.toFixed(2);
+    document.getElementById("cgAlpha").value = state.alpha.toFixed(1);
+    document.getElementById("cgAlphaVal").textContent = state.alpha.toFixed(1) + "°";
+    document.getElementById("cgSyncBadge").textContent = `${state.altKm.toFixed(1)} km ISA · c = ${state.chord.toFixed(1)} m`;
 
     const res = analyzeCustom(state.cgUpper, state.cgLower, state.M, state.alpha, state.altKm, state.chord);
 
@@ -2082,7 +2127,7 @@
     ctx.rect(cgPad.l, cgPad.t, box.pw, box.ph);
     ctx.clip();
 
-    const yLevels = [0.015, 0.036, 0.060, 0.088, 0.116];
+    const yLevels = [0.015, 0.036, 0.060, 0.088];
     const betaTop = res.detached ? 1.0 : (res.noseBetaU || res.mu);
     const betaBot = res.detached ? 1.0 : (res.noseBetaL || res.mu);
     const tanTop = Math.max(0.35, Math.tan(betaTop));
@@ -2216,9 +2261,128 @@
     drawSurfaceWaves(res.upperSegs, true);
     drawSurfaceWaves(res.lowerSegs, false);
 
-    ctx.fillStyle = "#334155"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(`M∞=${state.M.toFixed(1)} →`, cgPad.l + 6, cgPad.t + 16);
     ctx.restore();
+  }
+
+  function drawWorkspaceMachLabels(ctx, box, res) {
+    const buildStripPills = (se, suffix) => {
+      const items = [{
+        xAnchor: box.toX(-0.045),
+        text: `M₁ = ${state.M.toFixed(2)} →`,
+        bg: "#f1f5f9",
+        border: "#64748b",
+        fg: "#0f172a",
+        guideX: null
+      }];
+
+      if (se.regions.length <= 6) {
+        se.regions.forEach((rg, idx) => {
+          const xMid = 0.5 * (rg.x0 + rg.x1);
+          const lbl = rg.failed ? "Detached" : `M${idx + 2}${suffix} = ${rg.M.toFixed(2)}`;
+          const palette = rg.waveType === "shock"
+            ? { bg: "#fee2e2", border: "#dc2626", fg: "#991b1b" }
+            : rg.waveType === "fan"
+              ? { bg: "#dbeafe", border: "#1d4ed8", fg: "#1e40af" }
+              : { bg: "#f1f5f9", border: "#64748b", fg: "#334155" };
+          items.push({
+            xAnchor: box.toX(xMid),
+            text: lbl,
+            bg: palette.bg,
+            border: palette.border,
+            fg: palette.fg,
+            guideX: box.toX(xMid)
+          });
+        });
+      } else {
+        const n = se.regions.length;
+        const picks = [
+          { idx: 0, tag: "nose" },
+          { idx: Math.floor(n * 0.5), tag: "mid" },
+          { idx: n - 1, tag: "TE" }
+        ];
+        picks.forEach(({ idx, tag }) => {
+          const rg = se.regions[idx];
+          const xMid = 0.5 * (rg.x0 + rg.x1);
+          const lbl = rg.failed ? "Detached" : `M_${tag}${suffix} = ${rg.M.toFixed(2)}`;
+          const palette = rg.waveType === "shock"
+            ? { bg: "#fee2e2", border: "#dc2626", fg: "#991b1b" }
+            : { bg: "#dbeafe", border: "#1d4ed8", fg: "#1e40af" };
+          items.push({
+            xAnchor: box.toX(xMid),
+            text: lbl,
+            bg: palette.bg,
+            border: palette.border,
+            fg: palette.fg,
+            guideX: box.toX(xMid)
+          });
+        });
+      }
+      return items;
+    };
+
+    const renderPillRow = (items, pillY, guideEndY) => {
+      ctx.save();
+      ctx.font = "bold 10.5px sans-serif";
+      const minX = cgPad.l + 4;
+      const maxX = cgPad.l + box.pw - 4;
+      const gap = 6;
+
+      items.forEach((it) => {
+        it.w = ctx.measureText(it.text).width + 12;
+        it.x = Math.max(minX, Math.min(maxX - it.w, it.xAnchor - it.w * 0.5));
+      });
+
+      // Prevent horizontal overlap between neighboring badges
+      for (let i = 1; i < items.length; i++) {
+        if (items[i].x < items[i - 1].x + items[i - 1].w + gap) {
+          items[i].x = items[i - 1].x + items[i - 1].w + gap;
+        }
+      }
+      for (let i = items.length - 1; i >= 0; i--) {
+        const rightLimit = i === items.length - 1 ? maxX : items[i + 1].x - gap;
+        if (items[i].x + items[i].w > rightLimit) {
+          items[i].x = Math.max(minX, rightLimit - items[i].w);
+        }
+      }
+
+      const ph = 19;
+      items.forEach((it) => {
+        if (it.guideX !== null) {
+          ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(it.guideX, pillY + (guideEndY > pillY ? ph * 0.5 : -ph * 0.5));
+          ctx.lineTo(it.guideX, guideEndY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.fillStyle = it.bg;
+        ctx.strokeStyle = it.border;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(it.x, pillY - ph * 0.5, it.w, ph, 5);
+        else ctx.rect(it.x, pillY - ph * 0.5, it.w, ph);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = it.fg;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(it.text, it.x + it.w * 0.5, pillY + 0.5);
+      });
+      ctx.restore();
+    };
+
+    // Upper surface Mach badges along the top strip of the workspace
+    const upperItems = buildStripPills(res.seUpper, "");
+    renderPillRow(upperItems, 16, box.toY(0.088));
+
+    // Lower surface Mach badges along bottom strip if asymmetric
+    if (!state.cgSymmetric) {
+      const lowerItems = buildStripPills(res.seLower, "L");
+      renderPillRow(lowerItems, cgPad.t + box.ph - 14, box.toY(-0.088));
+    }
   }
 
   function drawPressureAndDragOverlay(ctx, box, res) {
@@ -2286,7 +2450,7 @@
 
   function drawCustomCanvas(res) {
     const canvas = document.getElementById("customCanvas");
-    const { ctx, w, h } = prepCanvas(canvas, 345);
+    const { ctx, w, h } = prepCanvas(canvas, 365);
     const box = getCgGeometryBox(w, h);
 
     ctx.fillStyle = "#fcfdff"; ctx.fillRect(0, 0, w, h);
@@ -2341,6 +2505,8 @@
     ctx.stroke();
 
     if (state.cgShowPressure) drawPressureAndDragOverlay(ctx, box, res);
+
+    if (state.cgShowMachLabels) drawWorkspaceMachLabels(ctx, box, res);
 
     if (state.cgMode === "drag") {
       const drawNode = (p, color, fixed) => {
@@ -2774,8 +2940,6 @@
   document.getElementById("simAlt").addEventListener("input", (e) => { state.altKm = parseFloat(e.target.value); renderSimulator(); });
   document.getElementById("simResetBtn").addEventListener("click", () => {
     state.tc = 6.0; state.M = 2.0; state.alpha = 0.0; state.chord = 1.0; state.altKm = 15.0;
-    document.getElementById("simM").value = "2.0";
-    document.getElementById("simAlpha").value = "0";
     document.getElementById("simChord").value = "1.0";
     document.getElementById("simAlt").value = "15";
     renderSimulator();
@@ -2786,6 +2950,27 @@
     const btn = e.currentTarget;
     btn.textContent = exists ? "Already pinned" : "✓ Pinned!";
     setTimeout(() => { btn.textContent = "+ Pin to Compare"; }, 1200);
+  });
+
+  // Custom Geometry Flight Controls (Mach & AoA)
+  document.getElementById("cgM").addEventListener("input", (e) => {
+    state.M = parseFloat(e.target.value);
+    renderCustomGeometry();
+  });
+  document.getElementById("cgMNum").addEventListener("change", (e) => {
+    const v = Math.max(1.2, Math.min(5.0, parseFloat(e.target.value) || 2.0));
+    state.M = Math.round(v * 20) / 20;
+    renderCustomGeometry();
+  });
+  document.querySelectorAll("[data-set-mach]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.M = parseFloat(btn.dataset.setMach);
+      renderCustomGeometry();
+    });
+  });
+  document.getElementById("cgAlpha").addEventListener("input", (e) => {
+    state.alpha = parseFloat(e.target.value);
+    renderCustomGeometry();
   });
 
   document.querySelectorAll("[data-cg-preset]").forEach((btn) => {
@@ -2817,6 +3002,10 @@
   });
   document.getElementById("cgShowPressure").addEventListener("change", (e) => {
     state.cgShowPressure = e.target.checked;
+    renderCustomGeometry();
+  });
+  document.getElementById("cgShowMachLabels").addEventListener("change", (e) => {
+    state.cgShowMachLabels = e.target.checked;
     renderCustomGeometry();
   });
   document.getElementById("cgPmSurfUpper").addEventListener("click", () => {

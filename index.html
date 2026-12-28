@@ -471,9 +471,16 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: 10px 14px;
-    margin: 14px 0;
+    margin: 14px 0 10px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     overflow-x: auto;
+  }
+  .zone-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
   }
 
   .alert {
@@ -625,7 +632,7 @@
   <!-- ===================== TAB 1: OVERVIEW ===================== -->
   <section id="tab-overview" class="tab-panel active" aria-labelledby="ov-heading">
     <span class="eyebrow">Interactive Aerospace Engineering Explorer</span>
-    <h1 id="ov-heading">2D Symmetric Double-Wedge Airfoil &amp; Geometry Change Lab</h1>
+    <h1 id="ov-heading">Geometry Changes &amp; 2D Symmetric Double-Wedge Airfoil Lab</h1>
     <p class="lead">
       Explore continuous thickness-to-chord ratios from <strong>1.0% to 15.0%</strong>—or draw and reshape your own airfoil in real time—at
       <strong>M<sub>&infin;</sub> = 2.0</strong>, <strong>&alpha; = 0&deg;</strong>, and <strong>15 km ISA altitude</strong>
@@ -684,7 +691,7 @@
         </div>
         <div class="card-muted">
           <strong>3. Mission Optimization</strong>
-          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Shift priority weights between wave drag and bending stiffness with live green feasible and red disqualified guardrail zones.</p>
+          <p class="text-muted" style="margin:4px 0 0;font-size:0.82rem;">Shift priority weights between wave drag and bending stiffness with live green safe and red blocked guardrail zones.</p>
         </div>
       </div>
     </div>
@@ -699,7 +706,6 @@
     </p>
 
     <div class="sim-layout">
-      <!-- Controls Panel -->
       <div class="card">
         <div class="control-group">
           <div class="control-label">
@@ -759,7 +765,6 @@
         </button>
       </div>
 
-      <!-- Visuals + Readouts -->
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div class="grid-4">
           <div class="metric-card">
@@ -948,7 +953,7 @@
           <div class="range-ends"><span>10% Drag (Rigid Wing)</span><span>60% (Balanced)</span><span>95% Drag (Lowest Drag)</span></div>
           <div class="btn-row" style="margin-top:8px;gap:6px;">
             <button type="button" class="btn btn-sm" id="optPresetCargo">Heavy Cargo / Rigid (30%)</button>
-            <button type="button" class="btn btn-sm btn-green" id="optPresetBalanced">Balanced Cruise (60% &rarr; 6.0%)</button>
+            <button type="button" class="btn btn-sm btn-green" id="optPresetBalanced">Balanced Cruise (60%)</button>
             <button type="button" class="btn btn-sm" id="optPresetLowDrag">Ultra-Low Drag Demo (85%)</button>
           </div>
         </div>
@@ -992,21 +997,24 @@
     <div class="formula-bar">
       Transparent Trade-Off Formula: Cost(&tau;) = w<sub>D</sub> &middot; (&tau; / 0.06)&sup2; + (1 &minus; w<sub>D</sub>) &middot; (0.06 / &tau;)&sup3;
       &nbsp;|&nbsp; Fit Score(&tau;) = 100 &middot; (min<sub>valid</sub> Cost / Cost(&tau;))
-      &nbsp;|&nbsp; (evaluated continuously from 1.0% to 15.0% t/c)
+      &nbsp;|&nbsp; (evaluated from 1.0% to 15.0% t/c)
     </div>
+
+    <div id="optZoneSummary" class="zone-summary"></div>
 
     <div class="grid-2">
       <div class="card">
         <div class="chart-header">
           <h3>1. Aero-Structural Trade-Off Curve (Click/Drag to Select t/c)</h3>
           <div class="legend">
-            <span class="legend-item"><span class="swatch-line" style="background:#1d4ed8;"></span>Wave Drag D&prime;<sub>w</sub></span>
-            <span class="legend-item"><span class="swatch-line" style="background:#059669;"></span>Stiffness I/I<sub>8%</sub></span>
-            <span class="legend-item"><span class="swatch" style="background:rgba(220,38,38,0.16);border:1px solid #ef4444;"></span>Blocked</span>
+            <span class="legend-item"><span class="swatch-line" style="background:#1d4ed8;"></span>Wave Drag (Left axis)</span>
+            <span class="legend-item"><span class="swatch-line" style="background:#059669;"></span>Stiffness (Right axis)</span>
+            <span class="legend-item"><span class="swatch" style="background:rgba(5,150,105,0.18);border:1px solid #10b981;"></span>Safe Zone</span>
+            <span class="legend-item"><span class="swatch" style="background:rgba(220,38,38,0.18);border:1px solid #ef4444;"></span>Blocked</span>
           </div>
         </div>
         <div class="canvas-wrap">
-          <canvas id="optTradeCanvas" width="540" height="270"></canvas>
+          <canvas id="optTradeCanvas" width="540" height="295"></canvas>
         </div>
       </div>
 
@@ -1016,10 +1024,12 @@
           <div class="legend">
             <span class="legend-item"><span class="swatch" style="background:#059669;"></span>Optimal Peak</span>
             <span class="legend-item"><span class="swatch" style="background:#1d4ed8;"></span>Your t/c</span>
+            <span class="legend-item"><span class="swatch" style="background:rgba(5,150,105,0.18);border:1px solid #10b981;"></span>Safe Zone</span>
+            <span class="legend-item"><span class="swatch" style="background:rgba(220,38,38,0.18);border:1px solid #ef4444;"></span>Blocked</span>
           </div>
         </div>
         <div class="canvas-wrap">
-          <canvas id="optScoreCanvas" width="540" height="270"></canvas>
+          <canvas id="optScoreCanvas" width="540" height="295"></canvas>
         </div>
       </div>
     </div>
@@ -1172,9 +1182,11 @@
   const GAMMA = 1.4;
   const REF_TC = 6.0;
   const BASE_TC = 8.0;
-  const I8_SOLID = Math.pow(0.08, 3) / 48.0; // Exact integral (1/12) * int t(x)^3 dx for 8% double wedge
+  const I8_SOLID = Math.pow(0.08, 3) / 48.0;
 
-  // ISA pressure table nodes [km, Pa] — reproduces 12,111 Pa at 15 km exactly
+  const OPT_TRADE_PAD = { l: 78, r: 72, t: 38, b: 44 };
+  const OPT_SCORE_PAD = { l: 66, r: 28, t: 38, b: 44 };
+
   const ISA_NODES = [
     [0, 101325], [2, 79495], [5, 54048], [8, 35651],
     [10, 26500], [11, 22700], [15, 12111], [20, 5529],
@@ -1239,6 +1251,15 @@
     return 0.5 * (lo + hi);
   }
 
+  function wedgeDragForce(tcPct, M, alphaDeg, altKm, chord) {
+    const theta0 = Math.atan(tcPct / 100);
+    const alpha = (alphaDeg * Math.PI) / 180;
+    const betaM = machBeta(M);
+    const qInf = dynamicPressure(M, altKm);
+    const cdw = (4 / betaM) * (theta0 * theta0 + alpha * alpha);
+    return cdw * qInf * chord;
+  }
+
   function wedgeAero(tcPct, M, alphaDeg, altKm, chord) {
     const tau = tcPct / 100;
     const theta0 = Math.atan(tau);
@@ -1259,7 +1280,6 @@
     const dw = cdw * qInf * chord;
     const stiffPct = Math.pow(tcPct / BASE_TC, 3) * 100;
 
-    // Biconvex small-angle comparison matches reference table: (16/3)*tau^2/beta
     const biconvexCdw = ((16 / 3) * tau * tau) / betaM + (4 * alpha * alpha) / betaM;
     const biconvexPenaltyPct = ((biconvexCdw - cdw) / Math.max(1e-9, cdw)) * 100;
 
@@ -1305,7 +1325,7 @@
     optMinStiff: 0,
     optMaxDrag: 0,
     pinnedRows: [],
-    cgMode: "drag", // "drag" | "draw"
+    cgMode: "drag",
     cgSymmetric: true,
     cgPreset: "wedge50",
     cgUpper: [],
@@ -1313,7 +1333,7 @@
   };
 
   function makePresetPoints(name) {
-    const halfT = 0.03; // 6.0% max thickness
+    const halfT = 0.03;
     if (name === "wedge50") {
       return {
         upper: [{ x: 0, y: 0 }, { x: 0.5, y: halfT }, { x: 1, y: 0 }],
@@ -1338,7 +1358,6 @@
         lower: [{ x: 0, y: 0 }, { x: 0.3, y: -halfT }, { x: 0.7, y: -halfT }, { x: 1, y: 0 }]
       };
     }
-    // biconvex arc (25 points)
     const u = [];
     const l = [];
     const n = 24;
@@ -1415,7 +1434,6 @@
       lowerSegs.push({ x0: a.x, x1: b.x, cp: (2 * th) / betaM, slope, th });
     }
 
-    // Fine sampling for thickness, peak x/c, area, and exact centroidal inertia
     const N = 120;
     let area = 0;
     let yBarNum = 0;
@@ -1484,7 +1502,7 @@
     };
   }
 
-  // ================ CANVAS DPR HELPER ================
+  // ================ CANVAS HELPERS ================
   function prepCanvas(canvas, cssHeight) {
     const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
     const rect = canvas.getBoundingClientRect();
@@ -1499,6 +1517,40 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     return { ctx, w, h };
+  }
+
+  function drawRotatedYLabel(ctx, text, x, cy, color, side) {
+    ctx.save();
+    ctx.translate(x, cy);
+    ctx.rotate(side === "right" ? Math.PI / 2 : -Math.PI / 2);
+    ctx.fillStyle = color;
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
+  function drawPill(ctx, text, cx, y, bg, border, fg, minX, maxX) {
+    ctx.save();
+    ctx.font = "bold 10.5px sans-serif";
+    const tw = ctx.measureText(text).width;
+    const pw = tw + 12;
+    const ph = 19;
+    const x = Math.max(minX, Math.min(maxX - pw, cx - pw * 0.5));
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y - ph * 0.5, pw, ph, 5);
+    else ctx.rect(x, y - ph * 0.5, pw, ph);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = fg;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x + pw * 0.5, y + 0.5);
+    ctx.restore();
   }
 
   // ================ TAB NAVIGATION ================
@@ -1611,7 +1663,6 @@
     const canvas = document.getElementById("flowCanvas");
     const { ctx, w, h } = prepCanvas(canvas, 285);
 
-    // Subtle grid
     ctx.strokeStyle = "#e2e8f0";
     ctx.lineWidth = 1;
     for (let x = 40; x < w; x += 40) {
@@ -1621,7 +1672,6 @@
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
 
-    // Animated streamlines
     ctx.strokeStyle = "rgba(100,116,139,0.28)";
     ctx.lineWidth = 1.2;
     ctx.setLineDash([12, 10]);
@@ -1635,9 +1685,8 @@
     const cy = h * 0.5;
     const chordPx = Math.min(280, w * 0.36);
     const leX = w * 0.38;
-    const teX = leX + chordPx;
     const midX = leX + chordPx * 0.5;
-    const halfH = chordPx * (res.tcPct / 100) * 0.5 * 2.5; // 2.5x vertical magnification
+    const halfH = chordPx * (res.tcPct / 100) * 0.5 * 2.5;
 
     ctx.save();
     ctx.translate(midX, cy);
@@ -1645,7 +1694,6 @@
 
     const lx = -chordPx * 0.5, rx = chordPx * 0.5;
 
-    // Shaded airfoil
     ctx.beginPath();
     ctx.moveTo(lx, 0);
     ctx.lineTo(0, -halfH);
@@ -1658,7 +1706,6 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Color rear edges blue to hint expansion/suction
     ctx.beginPath();
     ctx.moveTo(0, -halfH); ctx.lineTo(rx, 0);
     ctx.moveTo(0, halfH); ctx.lineTo(rx, 0);
@@ -1667,7 +1714,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // Compute rotated LE & TE coordinates
     const cosA = Math.cos((state.alpha * Math.PI) / 180);
     const sinA = Math.sin((state.alpha * Math.PI) / 180);
     const rot = (dx, dy) => ({ x: midX + dx * cosA - dy * sinA, y: cy + dx * sinA + dy * cosA });
@@ -1678,7 +1724,6 @@
 
     const rayLen = Math.min(260, w * 0.34);
 
-    // Leading-edge shock or expansion
     if (res.detached) {
       ctx.strokeStyle = "#dc2626";
       ctx.lineWidth = 2.6;
@@ -1690,7 +1735,6 @@
       ctx.font = "bold 11px sans-serif";
       ctx.fillText("Detached Bow Shock", pLE.x - 135, pLE.y - 14);
     } else {
-      // Upper nose
       if (res.betaUF !== null) {
         ctx.strokeStyle = "#dc2626";
         ctx.lineWidth = 2.1;
@@ -1701,7 +1745,6 @@
       } else {
         drawFan(ctx, pLE.x, pLE.y, -res.mu, -res.mu - 0.14, rayLen * 0.85, "#2563eb");
       }
-      // Lower nose
       if (res.betaLF !== null) {
         ctx.strokeStyle = "#dc2626";
         ctx.lineWidth = 2.1;
@@ -1712,7 +1755,6 @@
       } else {
         drawFan(ctx, pLE.x, pLE.y, res.mu, res.mu + 0.14, rayLen * 0.85, "#2563eb");
       }
-      // Faint Mach reference line
       ctx.strokeStyle = "#94a3b8";
       ctx.lineWidth = 1.2;
       ctx.setLineDash([5, 5]);
@@ -1725,11 +1767,9 @@
       ctx.setLineDash([]);
     }
 
-    // Mid-chord expansion fans
     drawFan(ctx, pTop.x, pTop.y, -res.mu + 0.08, -res.mu - 0.22, rayLen * 0.62, "#2563eb");
     drawFan(ctx, pBot.x, pBot.y, res.mu - 0.08, res.mu + 0.22, rayLen * 0.62, "#2563eb");
 
-    // Trailing-edge recompression shocks
     ctx.strokeStyle = "rgba(220,38,38,0.75)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -1739,7 +1779,6 @@
     ctx.lineTo(pTE.x + rayLen * 0.55 * Math.cos(res.mu), pTE.y + rayLen * 0.55 * Math.sin(res.mu));
     ctx.stroke();
 
-    // Labels
     ctx.fillStyle = "#334155";
     ctx.font = "bold 12px sans-serif";
     ctx.fillText(`M∞ = ${state.M.toFixed(2)}`, 14, 22);
@@ -1784,7 +1823,6 @@
     const mapX = (x) => pad.l + x * pw;
     const mapY = (cp) => pad.t + ph * (0.5 - cp / (2 * maxAbs));
 
-    // Axes & zero line
     ctx.fillStyle = "#f8fafc";
     ctx.fillRect(pad.l, pad.t, pw, ph);
     ctx.strokeStyle = "#cbd5e1";
@@ -1795,7 +1833,6 @@
     ctx.moveTo(mapX(0.5), pad.t); ctx.lineTo(mapX(0.5), pad.t + ph);
     ctx.stroke();
 
-    // Ticks
     ctx.fillStyle = "#475569";
     ctx.font = "11px sans-serif";
     ctx.textAlign = "right";
@@ -1807,7 +1844,6 @@
     ctx.fillText("0.5 (Mid-Chord)", mapX(0.5), h - 10);
     ctx.fillText("1.0 (TE)", mapX(1), h - 10);
 
-    // 6% reference dashed
     ctx.strokeStyle = "#64748b";
     ctx.lineWidth = 1.5;
     ctx.setLineDash([5, 4]);
@@ -1819,7 +1855,6 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Lower surface
     ctx.strokeStyle = "#2563eb";
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -1829,7 +1864,6 @@
     ctx.lineTo(mapX(1), mapY(res.cpLR));
     ctx.stroke();
 
-    // Upper surface
     ctx.strokeStyle = "#dc2626";
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -1843,7 +1877,7 @@
 
   // ================ RENDER CUSTOM GEOMETRY SANDBOX ================
   const cgPad = { l: 58, r: 30, t: 24, b: 36 };
-  const CG_YMAX = 0.14; // display ±14% half-thickness -> 28% full height box
+  const CG_YMAX = 0.14;
 
   function getCgGeometryBox(w, h) {
     const pw = w - cgPad.l - cgPad.r;
@@ -1888,7 +1922,6 @@
     const { ctx, w, h } = prepCanvas(canvas, 330);
     const box = getCgGeometryBox(w, h);
 
-    // Background & grid
     ctx.fillStyle = "#fcfdff";
     ctx.fillRect(0, 0, w, h);
 
@@ -1905,7 +1938,6 @@
       ctx.beginPath(); ctx.moveTo(cgPad.l, gy); ctx.lineTo(cgPad.l + box.pw, gy); ctx.stroke();
     }
 
-    // Labels
     ctx.fillStyle = "#475569";
     ctx.font = "11px sans-serif";
     ctx.textAlign = "right";
@@ -1920,7 +1952,6 @@
     ctx.fillText("1.0 (TE)", box.toX(1), h - 12);
     ctx.textAlign = "left";
 
-    // Nose shock hint line on canvas
     const lePx = box.toX(0), lePy = box.toY(0);
     if (res.detached) {
       ctx.strokeStyle = "rgba(220,38,38,0.8)";
@@ -1938,7 +1969,6 @@
       ctx.stroke();
     }
 
-    // 6.0% Double-Wedge dashed reference silhouette
     ctx.strokeStyle = "#64748b";
     ctx.lineWidth = 1.6;
     ctx.setLineDash([6, 5]);
@@ -1951,7 +1981,6 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Custom airfoil filled polygon
     ctx.beginPath();
     state.cgUpper.forEach((p, idx) => {
       if (idx === 0) ctx.moveTo(box.toX(p.x), box.toY(p.y));
@@ -1967,7 +1996,6 @@
     ctx.lineWidth = 2.4;
     ctx.stroke();
 
-    // Drag handles when in Drag Corners mode
     if (state.cgMode === "drag") {
       const drawNode = (p, color, fixed) => {
         const px = box.toX(p.x), py = box.toY(p.y);
@@ -2029,7 +2057,6 @@
     ctx.fillText("1.0 (TE)", mapX(1), h - 10);
     ctx.textAlign = "left";
 
-    // Reference 6% double wedge dashed
     ctx.strokeStyle = "#64748b";
     ctx.lineWidth = 1.5;
     ctx.setLineDash([6, 4]);
@@ -2059,9 +2086,8 @@
     plotStep(res.upperSegs, "#dc2626", 2.1);
   }
 
-  // Custom Geometry Canvas Interactions (Drag Corners + Freehand Sketch)
   const cgCanvas = document.getElementById("customCanvas");
-  let cgDrag = null; // { surface: "upper"|"lower", idx }
+  let cgDrag = null;
   let cgStroke = [];
   let cgDrawing = false;
 
@@ -2127,7 +2153,6 @@
       if (bestD >= 0) ys.push(best.y);
     }
 
-    // Two-pass 3-point moving average to remove hand jitter
     let sm = ys.slice();
     for (let pass = 0; pass < 2; pass++) {
       const next = sm.slice();
@@ -2153,7 +2178,6 @@
       return;
     }
 
-    // Drag Corners mode: check hit against existing interior vertices
     let hit = null;
     let bestD = 16;
     state.cgUpper.forEach((p, idx) => {
@@ -2175,7 +2199,6 @@
       return;
     }
 
-    // Otherwise if clicking near upper (or lower) line segment, insert a vertex (up to 14)
     const fx = box.fromX(pos.x);
     const fy = box.fromY(pos.y);
     if (fx > 0.03 && fx < 0.97 && Math.abs(fy) < CG_YMAX) {
@@ -2206,7 +2229,6 @@
       const fy = Math.max(-CG_YMAX + 0.01, Math.min(CG_YMAX - 0.01, box.fromY(pos.y)));
       cgStroke.push({ x: fx, y: fy });
       renderCustomGeometry();
-      // Overlay live raw sketch stroke
       const ctx = cgCanvas.getContext("2d");
       ctx.save();
       const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
@@ -2289,17 +2311,55 @@
   // ================ RENDER BEST THICKNESS FINDER ================
   let optState = { bestTc: 6.0, valid: true };
 
+  function syncOptPresetButtons() {
+    document.getElementById("optPresetCargo").classList.toggle("btn-green", state.optWeight === 30);
+    document.getElementById("optPresetBalanced").classList.toggle("btn-green", state.optWeight === 60);
+    document.getElementById("optPresetLowDrag").classList.toggle("btn-green", state.optWeight === 85);
+  }
+
+  function findDragCutoffTc(maxDrag, M, alphaDeg, altKm, chord) {
+    if (maxDrag <= 0) return 15.0;
+    const dMin = wedgeDragForce(1.0, M, alphaDeg, altKm, chord);
+    if (dMin > maxDrag) return 1.0 - 1e-4;
+    const dMax = wedgeDragForce(15.0, M, alphaDeg, altKm, chord);
+    if (dMax <= maxDrag) return 15.0;
+    let lo = 1.0;
+    let hi = 15.0;
+    for (let i = 0; i < 48; i++) {
+      const mid = 0.5 * (lo + hi);
+      if (wedgeDragForce(mid, M, alphaDeg, altKm, chord) <= maxDrag) lo = mid;
+      else hi = mid;
+    }
+    return 0.5 * (lo + hi);
+  }
+
+  function costAtTc(tc, wD) {
+    return wD * Math.pow(tc / REF_TC, 2) + (1 - wD) * Math.pow(REF_TC / tc, 3);
+  }
+
   function computeOptCurve() {
     const wD = state.optWeight / 100;
+
+    // Exact continuous cutoffs
+    const lowCutRaw = state.optMinStiff > 0 ? BASE_TC * Math.cbrt(state.optMinStiff / 100) : 1.0;
+    const highCutRaw = findDragCutoffTc(state.optMaxDrag, state.M, state.alpha, state.altKm, state.chord);
+
+    const lowActive = state.optMinStiff > 0 && lowCutRaw > 1.0;
+    const highActive = state.optMaxDrag > 0 && highCutRaw < 15.0;
+    const safeLo = Math.max(1.0, lowCutRaw);
+    const safeHi = Math.min(15.0, highCutRaw);
+    const hasSafe = safeLo <= safeHi;
+
     const pts = [];
     let minValidCost = Infinity;
     let bestTc = null;
+
     for (let i = 0; i <= 140; i++) {
-      const tc = 1.0 + i * 0.1;
+      const tc = Math.round((1.0 + i * 0.1) * 10) / 10;
       const r = wedgeAero(tc, state.M, state.alpha, state.altKm, state.chord);
-      const cost = wD * Math.pow(tc / REF_TC, 2) + (1 - wD) * Math.pow(REF_TC / tc, 3);
-      const passStiff = state.optMinStiff <= 0 || r.stiffPct >= state.optMinStiff;
-      const passDrag = state.optMaxDrag <= 0 || r.dw <= state.optMaxDrag;
+      const cost = costAtTc(tc, wD);
+      const passStiff = state.optMinStiff <= 0 || r.stiffPct >= state.optMinStiff - 1e-6;
+      const passDrag = state.optMaxDrag <= 0 || r.dw <= state.optMaxDrag + 1e-6;
       const valid = passStiff && passDrag;
       if (valid && cost < minValidCost) {
         minValidCost = cost;
@@ -2307,13 +2367,42 @@
       }
       pts.push({ tc, dw: r.dw, stiff: r.stiffPct, cost, valid, score: 0 });
     }
-    if (bestTc !== null) {
-      for (const p of pts) p.score = p.valid ? 100 * (minValidCost / p.cost) : 0;
+
+    // Handle very narrow feasible window falling strictly between 0.1% ticks
+    if (bestTc === null && hasSafe) {
+      bestTc = Math.round(0.5 * (safeLo + safeHi) * 10) / 10;
+      const clampedBest = Math.max(safeLo, Math.min(safeHi, bestTc));
+      minValidCost = costAtTc(clampedBest, wD);
+      bestTc = clampedBest;
     }
-    return { pts, bestTc, minValidCost };
+
+    // Fine continuous score samples strictly across [safeLo, safeHi] so curve meets red walls cleanly
+    const scoreCurve = [];
+    if (hasSafe && bestTc !== null) {
+      const steps = 160;
+      const span = safeHi - safeLo;
+      if (span < 1e-4) {
+        scoreCurve.push({ tc: safeLo, score: 100 });
+      } else {
+        for (let i = 0; i <= steps; i++) {
+          const tc = safeLo + (i / steps) * span;
+          const sc = Math.min(100, 100 * (minValidCost / costAtTc(tc, wD)));
+          scoreCurve.push({ tc, score: sc });
+        }
+      }
+      for (const p of pts) {
+        p.score = p.valid ? Math.min(100, 100 * (minValidCost / p.cost)) : 0;
+      }
+    }
+
+    return {
+      pts, scoreCurve, bestTc, minValidCost,
+      lowCutRaw, highCutRaw, lowActive, highActive, safeLo, safeHi, hasSafe, wD
+    };
   }
 
   function renderOptimizer() {
+    syncOptPresetButtons();
     document.getElementById("optWeightBadge").textContent = `${state.optWeight}% Drag / ${100 - state.optWeight}% Stiffness`;
     document.getElementById("optMinStiffVal").textContent = state.optMinStiff === 0 ? "Off (0%)" : `${state.optMinStiff}% min`;
     document.getElementById("optMaxDragVal").textContent = state.optMaxDrag === 0 ? "Off" : `≤ ${state.optMaxDrag} N/m`;
@@ -2321,14 +2410,35 @@
     const data = computeOptCurve();
     const warn = document.getElementById("optWarning");
     const loadBtn = document.getElementById("optLoadBtn");
+    const zoneSum = document.getElementById("optZoneSummary");
 
-    if (data.bestTc === null) {
+    // Populate exact live safe/blocked summary strip
+    const chips = [];
+    if (data.lowActive) {
+      const cap = Math.min(15.0, data.lowCutRaw);
+      chips.push(`<span class="badge badge-red">Left Blocked: &lt; ${cap.toFixed(1)}% (Stiffness &lt; ${state.optMinStiff}%)</span>`);
+    }
+    if (data.hasSafe) {
+      const label = (!data.lowActive && !data.highActive)
+        ? "Safe Zone: 1.0% – 15.0% (All Allowed)"
+        : `Safe Zone: ${data.safeLo.toFixed(1)}% – ${data.safeHi.toFixed(1)}%`;
+      chips.push(`<span class="badge badge-green">${label}</span>`);
+    } else {
+      chips.push(`<span class="badge badge-red">Safe Zone: None (Guardrails Overlap)</span>`);
+    }
+    if (data.highActive) {
+      const flr = Math.max(1.0, data.highCutRaw);
+      chips.push(`<span class="badge badge-red">Right Blocked: &gt; ${flr.toFixed(1)}% (Drag &gt; ${state.optMaxDrag} N/m)</span>`);
+    }
+    zoneSum.innerHTML = chips.join("");
+
+    if (!data.hasSafe || data.bestTc === null) {
       optState = { bestTc: state.tc, valid: false };
       warn.style.display = "block";
       warn.textContent = "No thickness between 1.0% and 15.0% satisfies both guardrails right now. Lower Min Stiffness or raise Max Drag.";
       document.getElementById("optBestTc").textContent = "None";
       document.getElementById("optBestScore").textContent = "No valid profile";
-      document.getElementById("optBestStats").textContent = "Adjust guardrails to reopen a green feasible window.";
+      document.getElementById("optBestStats").textContent = "Adjust guardrails to reopen a green safe window.";
       document.getElementById("optBestNote").textContent = "";
       loadBtn.disabled = true;
     } else {
@@ -2336,18 +2446,22 @@
       loadBtn.disabled = false;
       optState = { bestTc: data.bestTc, valid: true };
       const bestAero = wedgeAero(data.bestTc, state.M, state.alpha, state.altKm, state.chord);
-      const curPt = data.pts.reduce((a, b) => Math.abs(b.tc - state.tc) < Math.abs(a.tc - state.tc) ? b : a);
+      const curInSafe = state.tc >= data.safeLo - 1e-6 && state.tc <= data.safeHi + 1e-6;
+      const curScore = curInSafe ? Math.min(100, 100 * (data.minValidCost / costAtTc(state.tc, data.wD))) : 0;
+
       document.getElementById("optBestTc").textContent = `${data.bestTc.toFixed(1)}%`;
       document.getElementById("optBestScore").textContent = `Fit Score: 100 / 100`;
       document.getElementById("optBestStats").textContent =
         `Drag: ${bestAero.dw.toFixed(1)} N/m · Stiffness vs 8%: ${bestAero.stiffPct.toFixed(1)}%`;
-      if (!curPt.valid) {
-        document.getElementById("optBestNote").textContent = `Your ${state.tc.toFixed(1)}% is outside the current guardrails.`;
+
+      if (!curInSafe) {
+        document.getElementById("optBestNote").textContent = `Your ${state.tc.toFixed(1)}% is inside a red blocked zone.`;
       } else if (Math.abs(state.tc - data.bestTc) < 0.05) {
         document.getElementById("optBestNote").textContent = `Your ${state.tc.toFixed(1)}% scores 100/100 — right at the peak!`;
       } else {
+        const shown = curScore >= 99.95 ? "99.9" : curScore.toFixed(1);
         document.getElementById("optBestNote").textContent =
-          `Your current ${state.tc.toFixed(1)}% scores ${curPt.score.toFixed(0)}/100 vs peak ${data.bestTc.toFixed(1)}%.`;
+          `Your current ${state.tc.toFixed(1)}% scores ${shown}/100 vs peak ${data.bestTc.toFixed(1)}%.`;
       }
     }
 
@@ -2355,24 +2469,77 @@
     drawOptScoreCanvas(data);
   }
 
-  function drawOptZones(ctx, pad, pw, ph, pts, mapX) {
-    // Draw green valid bands and red blocked bands
-    const stepW = pw / (pts.length - 1);
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i];
-      const x = Math.max(pad.l, mapX(p.tc) - stepW * 0.5);
-      const wCell = Math.min(pad.l + pw - x, stepW + 0.6);
-      if (!p.valid) ctx.fillStyle = "rgba(220, 38, 38, 0.14)";
-      else if (p.tc <= state.tc) ctx.fillStyle = "rgba(5, 150, 105, 0.13)";
-      else ctx.fillStyle = "rgba(5, 150, 105, 0.06)";
-      ctx.fillRect(x, pad.t, wCell, ph);
+  function drawOptZonesAndCutoffs(ctx, pad, pw, ph, data, mapX) {
+    // 1. Single uniform green safe zone + uniform red blocked zones
+    if (!data.hasSafe) {
+      ctx.fillStyle = "rgba(220, 38, 38, 0.16)";
+      ctx.fillRect(pad.l, pad.t, pw, ph);
+      drawPill(ctx, "No valid thickness — loosen guardrails", pad.l + pw * 0.5, pad.t + ph * 0.5, "rgba(255,255,255,0.92)", "#dc2626", "#991b1b", pad.l + 4, pad.l + pw - 4);
+      return;
+    }
+
+    const xLo = mapX(data.safeLo);
+    const xHi = mapX(data.safeHi);
+
+    if (data.lowActive && xLo > pad.l) {
+      ctx.fillStyle = "rgba(220, 38, 38, 0.15)";
+      ctx.fillRect(pad.l, pad.t, xLo - pad.l, ph);
+    }
+
+    // One uniform green shade for the entire allowed window
+    ctx.fillStyle = "rgba(5, 150, 105, 0.11)";
+    ctx.fillRect(xLo, pad.t, Math.max(0, xHi - xLo), ph);
+
+    if (data.highActive && xHi < pad.l + pw) {
+      ctx.fillStyle = "rgba(220, 38, 38, 0.15)";
+      ctx.fillRect(xHi, pad.t, pad.l + pw - xHi, ph);
+    }
+
+    // 2. Subtle horizontal dashed gridlines (4 equal divisions)
+    ctx.save();
+    ctx.strokeStyle = "rgba(100, 116, 139, 0.22)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    for (let i = 1; i <= 4; i++) {
+      const gy = pad.t + ph * (1 - i / 4);
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Exact red dashed cutoff boundaries & crisp pill labels
+    if (data.lowActive && data.safeLo > 1.0 && data.safeLo < 15.0) {
+      ctx.save();
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(xLo, pad.t); ctx.lineTo(xLo, pad.t + ph); ctx.stroke();
+      ctx.restore();
+
+      const leftW = xLo - pad.l;
+      const lbl = leftW >= 115 ? `Min: ${data.safeLo.toFixed(1)}% (<${state.optMinStiff}%)` : `Min: ${data.safeLo.toFixed(1)}%`;
+      const cx = leftW >= 80 ? pad.l + leftW * 0.5 : xLo;
+      drawPill(ctx, lbl, cx, pad.t + 20, "rgba(255,255,255,0.95)", "#dc2626", "#991b1b", pad.l + 4, pad.l + pw - 4);
+    }
+
+    if (data.highActive && data.safeHi > 1.0 && data.safeHi < 15.0) {
+      ctx.save();
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(xHi, pad.t); ctx.lineTo(xHi, pad.t + ph); ctx.stroke();
+      ctx.restore();
+
+      const rightW = pad.l + pw - xHi;
+      const lbl = rightW >= 122 ? `Max: ${data.safeHi.toFixed(1)}% (>${state.optMaxDrag})` : `Max: ${data.safeHi.toFixed(1)}%`;
+      const cx = rightW >= 80 ? xHi + rightW * 0.5 : xHi;
+      drawPill(ctx, lbl, cx, pad.t + ph - 20, "rgba(255,255,255,0.95)", "#dc2626", "#991b1b", pad.l + 4, pad.l + pw - 4);
     }
   }
 
   function drawOptTradeCanvas(data) {
     const canvas = document.getElementById("optTradeCanvas");
-    const { ctx, w, h } = prepCanvas(canvas, 265);
-    const pad = { l: 58, r: 48, t: 18, b: 36 };
+    const { ctx, w, h } = prepCanvas(canvas, 295);
+    const pad = OPT_TRADE_PAD;
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
@@ -2382,19 +2549,20 @@
     const mapYD = (d) => pad.t + ph * (1 - d / maxD);
     const mapYS = (s) => pad.t + ph * (1 - s / maxS);
 
-    drawOptZones(ctx, pad, pw, ph, data.pts, mapX);
+    drawOptZonesAndCutoffs(ctx, pad, pw, ph, data, mapX);
 
-    // Axes
+    // Axes border (left, bottom, right)
     ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph);
     ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t);
     ctx.stroke();
 
-    // Drag curve
+    // Drag curve (Blue)
     ctx.strokeStyle = "#1d4ed8";
-    ctx.lineWidth = 2.3;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     data.pts.forEach((p, i) => {
       if (i === 0) ctx.moveTo(mapX(p.tc), mapYD(p.dw));
@@ -2402,9 +2570,9 @@
     });
     ctx.stroke();
 
-    // Stiffness curve
+    // Stiffness curve (Green)
     ctx.strokeStyle = "#059669";
-    ctx.lineWidth = 2.3;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     data.pts.forEach((p, i) => {
       if (i === 0) ctx.moveTo(mapX(p.tc), mapYS(p.stiff));
@@ -2412,112 +2580,149 @@
     });
     ctx.stroke();
 
-    // Selected dashed vertical line + dots
+    // Selected t/c marker line + dots + top pill
     const sx = mapX(state.tc);
     const cur = data.pts.reduce((a, b) => Math.abs(b.tc - state.tc) < Math.abs(a.tc - state.tc) ? b : a);
+    ctx.save();
     ctx.strokeStyle = "#334155";
     ctx.lineWidth = 1.3;
     ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(sx, pad.t); ctx.lineTo(sx, pad.t + ph); ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.restore();
 
-    ctx.beginPath(); ctx.arc(sx, mapYD(cur.dw), 4.5, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(sx, mapYD(cur.dw), 4.8, 0, Math.PI * 2);
     ctx.fillStyle = "#1d4ed8"; ctx.fill();
-    ctx.beginPath(); ctx.arc(sx, mapYS(cur.stiff), 4.5, 0, Math.PI * 2);
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4; ctx.stroke();
+
+    ctx.beginPath(); ctx.arc(sx, mapYS(cur.stiff), 4.8, 0, Math.PI * 2);
     ctx.fillStyle = "#059669"; ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4; ctx.stroke();
 
-    // Labels
+    drawPill(ctx, `Selected: ${state.tc.toFixed(1)}%`, sx, 16, "#f1f5f9", "#64748b", "#0f172a", pad.l, pad.l + pw);
+
+    // Left Y-axis ticks (Wave Drag)
     ctx.fillStyle = "#1d4ed8";
-    ctx.font = "bold 10px sans-serif";
+    ctx.font = "600 10.5px sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText(Math.round(maxD / 1.06) + " N/m", pad.l - 5, pad.t + 12);
-    ctx.fillText("0", pad.l - 5, pad.t + ph + 3);
+    for (let i = 0; i <= 4; i++) {
+      const val = (maxD * i) / 4;
+      const y = pad.t + ph * (1 - i / 4);
+      ctx.fillText(Math.round(val).toString(), pad.l - 7, y + 4);
+    }
 
+    // Right Y-axis ticks (Stiffness %)
     ctx.fillStyle = "#047857";
     ctx.textAlign = "left";
-    ctx.fillText(Math.round(maxS / 1.06) + "%", pad.l + pw + 5, pad.t + 12);
-    ctx.fillText("0%", pad.l + pw + 5, pad.t + ph + 3);
+    for (let i = 0; i <= 4; i++) {
+      const val = (maxS * i) / 4;
+      const y = pad.t + ph * (1 - i / 4);
+      ctx.fillText(Math.round(val) + "%", pad.l + pw + 7, y + 4);
+    }
 
+    // Rotated Y-axis titles
+    drawRotatedYLabel(ctx, "Wave Drag D′w (N/m) — lower is better", 15, pad.t + ph * 0.5, "#1d4ed8", "left");
+    drawRotatedYLabel(ctx, "Stiffness I / I₈% (%) — higher is better", w - 15, pad.t + ph * 0.5, "#047857", "right");
+
+    // X-axis ticks & title
     ctx.fillStyle = "#475569";
     ctx.font = "11px sans-serif";
     ctx.textAlign = "center";
     for (const tk of [1, 4, 6, 8, 12, 15]) {
-      ctx.fillText(tk + "%", mapX(tk), h - 18);
+      ctx.fillText(tk + "%", mapX(tk), pad.t + ph + 16);
     }
-    ctx.fillText("Thickness-to-Chord Ratio (t/c)", pad.l + pw * 0.5, h - 4);
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("Thickness-to-Chord Ratio (t/c)", pad.l + pw * 0.5, h - 9);
     ctx.textAlign = "left";
   }
 
   function drawOptScoreCanvas(data) {
     const canvas = document.getElementById("optScoreCanvas");
-    const { ctx, w, h } = prepCanvas(canvas, 265);
-    const pad = { l: 48, r: 24, t: 22, b: 36 };
+    const { ctx, w, h } = prepCanvas(canvas, 295);
+    const pad = OPT_SCORE_PAD;
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
     const mapX = (tc) => pad.l + ((tc - 1) / 14) * pw;
     const mapY = (sc) => pad.t + ph * (1 - sc / 100);
 
-    drawOptZones(ctx, pad, pw, ph, data.pts, mapX);
+    drawOptZonesAndCutoffs(ctx, pad, pw, ph, data, mapX);
 
+    // Axes
     ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph);
     ctx.lineTo(pad.l + pw, pad.t + ph);
     ctx.stroke();
 
-    // Valid curve segments only
-    ctx.strokeStyle = "#059669";
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    let started = false;
-    for (const p of data.pts) {
-      if (!p.valid) { started = false; continue; }
-      if (!started) { ctx.moveTo(mapX(p.tc), mapY(p.score)); started = true; }
-      else ctx.lineTo(mapX(p.tc), mapY(p.score));
+    // Smooth fit-score curve strictly inside exact safe window
+    if (data.scoreCurve.length > 1) {
+      ctx.strokeStyle = "#059669";
+      ctx.lineWidth = 2.7;
+      ctx.beginPath();
+      data.scoreCurve.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(mapX(p.tc), mapY(p.score));
+        else ctx.lineTo(mapX(p.tc), mapY(p.score));
+      });
+      ctx.stroke();
     }
-    ctx.stroke();
 
-    if (data.bestTc !== null) {
+    // Optimal Peak Marker & Top Pill
+    if (data.hasSafe && data.bestTc !== null) {
       const px = mapX(data.bestTc);
-      ctx.beginPath(); ctx.arc(px, mapY(100), 5.5, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(px, mapY(100), 5.8, 0, Math.PI * 2);
       ctx.fillStyle = "#059669"; ctx.fill();
-      ctx.fillStyle = "#047857";
-      ctx.font = "bold 11px sans-serif";
-      ctx.textAlign = data.bestTc > 12 ? "right" : data.bestTc < 3 ? "left" : "center";
-      ctx.fillText(`Best: ${data.bestTc.toFixed(1)}%`, px, pad.t - 6);
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6; ctx.stroke();
+
+      drawPill(ctx, `Best: ${data.bestTc.toFixed(1)}% (100/100)`, px, 16, "#dcfce7", "#059669", "#047857", pad.l, pad.l + pw);
     }
 
     // Selected t/c marker
-    const cur = data.pts.reduce((a, b) => Math.abs(b.tc - state.tc) < Math.abs(a.tc - state.tc) ? b : a);
-    if (cur.valid) {
-      ctx.beginPath(); ctx.arc(mapX(state.tc), mapY(cur.score), 4.5, 0, Math.PI * 2);
+    const curInSafe = data.hasSafe && state.tc >= data.safeLo - 1e-6 && state.tc <= data.safeHi + 1e-6;
+    if (curInSafe) {
+      const curScore = Math.min(100, 100 * (data.minValidCost / costAtTc(state.tc, data.wD)));
+      const sx = mapX(state.tc);
+      ctx.save();
+      ctx.strokeStyle = "rgba(29,78,216,0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(sx, pad.t); ctx.lineTo(sx, pad.t + ph); ctx.stroke();
+      ctx.restore();
+
+      ctx.beginPath(); ctx.arc(sx, mapY(curScore), 4.6, 0, Math.PI * 2);
       ctx.fillStyle = "#1d4ed8"; ctx.fill();
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.stroke();
     }
 
+    // Left Y-axis ticks (0–100)
+    ctx.fillStyle = "#334155";
+    ctx.font = "600 10.5px sans-serif";
+    ctx.textAlign = "right";
+    for (const sc of [0, 25, 50, 75, 100]) {
+      ctx.fillText(String(sc), pad.l - 8, mapY(sc) + 4);
+    }
+
+    // Rotated Y-axis title
+    drawRotatedYLabel(ctx, "Fit Score (0–100) — higher is better", 15, pad.t + ph * 0.5, "#334155", "left");
+
+    // X-axis ticks & title
     ctx.fillStyle = "#475569";
     ctx.font = "11px sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillText("100", pad.l - 6, pad.t + 6);
-    ctx.fillText("50", pad.l - 6, mapY(50) + 4);
-    ctx.fillText("0", pad.l - 6, pad.t + ph + 3);
-
     ctx.textAlign = "center";
     for (const tk of [1, 4, 6, 8, 12, 15]) {
-      ctx.fillText(tk + "%", mapX(tk), h - 18);
+      ctx.fillText(tk + "%", mapX(tk), pad.t + ph + 16);
     }
-    ctx.fillText("Thickness-to-Chord Ratio (t/c)", pad.l + pw * 0.5, h - 4);
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("Thickness-to-Chord Ratio (t/c)", pad.l + pw * 0.5, h - 9);
     ctx.textAlign = "left";
   }
 
-  function bindOptChartClick(id, padL, padR) {
+  function bindOptChartClick(id, padObj) {
     const c = document.getElementById(id);
     let down = false;
     const pick = (e) => {
       const r = c.getBoundingClientRect();
-      const frac = Math.max(0, Math.min(1, (e.clientX - r.left - padL) / (r.width - padL - padR)));
+      const frac = Math.max(0, Math.min(1, (e.clientX - r.left - padObj.l) / (r.width - padObj.l - padObj.r)));
       state.tc = Math.round((1 + frac * 14) * 10) / 10;
       renderOptimizer();
       if (state.activeTab === "simulator") renderSimulator();
@@ -2527,8 +2732,8 @@
     c.addEventListener("pointerup", () => { down = false; });
     c.addEventListener("pointercancel", () => { down = false; });
   }
-  bindOptChartClick("optTradeCanvas", 58, 48);
-  bindOptChartClick("optScoreCanvas", 48, 24);
+  bindOptChartClick("optTradeCanvas", OPT_TRADE_PAD);
+  bindOptChartClick("optScoreCanvas", OPT_SCORE_PAD);
 
   // ================ RENDER COMPARE TABLE ================
   function renderCompareTable() {
@@ -2639,7 +2844,6 @@
     setTimeout(() => { btn.textContent = "+ Pin to Compare"; }, 1200);
   });
 
-  // Custom Geometry buttons
   document.querySelectorAll("[data-cg-preset]").forEach((btn) => {
     btn.addEventListener("click", () => {
       loadCgPreset(btn.dataset.cgPreset);
@@ -2719,7 +2923,6 @@
     setTimeout(() => { btn.textContent = "Copy Results"; }, 1200);
   });
 
-  // Optimizer controls
   document.getElementById("optWeight").addEventListener("input", (e) => {
     state.optWeight = parseInt(e.target.value, 10); renderOptimizer();
   });
@@ -2744,7 +2947,6 @@
     switchTab("simulator");
   });
 
-  // Compare Table clear
   document.getElementById("cmpClearBtn").addEventListener("click", () => {
     state.pinnedRows = [];
     renderCompareTable();
@@ -2760,7 +2962,6 @@
 
   window.addEventListener("resize", () => renderActiveTab());
 
-  // Smooth streamline animation when Simulator tab is visible
   function animate() {
     if (!state.paused && state.activeTab === "simulator") {
       flowOffset = (flowOffset + 0.9 * (state.M / 2.0)) % 22;

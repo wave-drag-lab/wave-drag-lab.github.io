@@ -467,8 +467,9 @@
     background: var(--surface-alt);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    padding: 10px 14px;
+    padding: 12px 14px;
     margin: 10px 0 0;
+    line-height: 1.75;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     overflow-x: auto;
   }
@@ -1054,11 +1055,21 @@
     <div class="card mt-16">
       <h3>Governing Equations Used Across Tabs</h3>
       <div class="formula-bar">
-        Double Wedge (symmetric, &alpha; = 0&deg;): C_dw = 4 &middot; &theta;&sup2; / &radic;(M&infin;&sup2; &minus; 1), &nbsp;&theta; = arctan(t/c)<br/>
-        Prandtl–Meyer Function: &nu;(M) = &radic;((\u03b3+1)/(\u03b3&minus;1))&middot;arctan&radic;((\u03b3&minus;1)/(\u03b3+1)&middot;(M&sup2;&minus;1)) &minus; arctan&radic;(M&sup2;&minus;1)<br/>
-        Expansion Fan Marching: &nu;(M_next) = &nu;(M_prev) + |\u0394\u03b8|, &nbsp;p_next/p_prev = ((1 + 0.2&middot;M_prev&sup2;)/(1 + 0.2&middot;M_next&sup2;))^3.5<br/>
-        Exact SE Pressure Coeff.: C_p,SE = (2 / (\u03b3&middot;M&infin;&sup2;)) &middot; (p/p&infin; &minus; 1), &nbsp;&Delta;C_dw,SE = C_p,SE &middot; (ds/c) &middot; sin(&theta;)<br/>
-        Wave Drag per Unit Span: D&prime;_w = C_dw &middot; q&infin; &middot; c, &nbsp;where q&infin; = 0.5 &middot; &gamma; &middot; P&infin; &middot; M&infin;&sup2;
+        <strong>Linearized Theory (Double Wedge, Custom Airfoil &amp; Biconvex):</strong><br/>
+        Symmetric Double Wedge (&alpha; = 0&deg;): C<sub>dw</sub> = 4&middot;&theta;&sup2; / &radic;(M<sub>&infin;</sub>&sup2; &minus; 1), &nbsp;&theta; = arctan(t/c)<br/>
+        Linearized Surface Pressure: C<sub>p</sub> = 2&middot;&theta; / &radic;(M<sub>&infin;</sub>&sup2; &minus; 1)<br/>
+        Custom Airfoil Integral: C<sub>dw</sub> = (2 / &radic;(M<sub>&infin;</sub>&sup2; &minus; 1)) &middot; &Sigma; [ &theta;<sub>u</sub>&sup2; + &theta;<sub>l</sub>&sup2; ] &middot; &Delta;(x/c), &nbsp;&theta;<sub>u</sub> = arctan(dy<sub>u</sub>/dx) &minus; &alpha;, &nbsp;&theta;<sub>l</sub> = &alpha; &minus; arctan(dy<sub>l</sub>/dx)<br/>
+        Equivalent Biconvex Arc: C<sub>dw,bic</sub> = (16/3)&middot;(t/c)&sup2; / &radic;(M<sub>&infin;</sub>&sup2; &minus; 1) + 4&middot;&alpha;&sup2; / &radic;(M<sub>&infin;</sub>&sup2; &minus; 1)<br/><br/>
+        <strong>Oblique Shock &amp; Prandtl–Meyer Exact Shock–Expansion (&gamma; = 1.4):</strong><br/>
+        Mach Angle: &mu; = arcsin(1 / M)<br/>
+        &theta;&ndash;&beta;&ndash;M Relation: tan(&theta;) = 2&middot;cot(&beta;) &middot; (M<sub>1</sub>&sup2;&middot;sin&sup2;&beta; &minus; 1) / [ M<sub>1</sub>&sup2;&middot;(&gamma; + cos(2&beta;)) + 2 ]<br/>
+        Across Oblique Shock: M<sub>n1</sub> = M<sub>1</sub>&middot;sin(&beta;), &nbsp;p<sub>2</sub>/p<sub>1</sub> = 1 + [2&gamma;/(&gamma;+1)]&middot;(M<sub>n1</sub>&sup2; &minus; 1), &nbsp;M<sub>n2</sub>&sup2; = (1 + 0.2&middot;M<sub>n1</sub>&sup2;) / (1.4&middot;M<sub>n1</sub>&sup2; &minus; 0.2), &nbsp;M<sub>2</sub> = M<sub>n2</sub> / sin(&beta; &minus; &theta;)<br/>
+        Prandtl–Meyer Function: &nu;(M) = &radic;[(&gamma;+1)/(&gamma;&minus;1)] &middot; arctan&radic;[(&gamma;&minus;1)/(&gamma;+1) &middot; (M&sup2; &minus; 1)] &minus; arctan&radic;(M&sup2; &minus; 1)<br/>
+        Expansion Fan Marching: &nu;(M<sub>next</sub>) = &nu;(M<sub>prev</sub>) + |&Delta;&theta;|, &nbsp;p<sub>next</sub>/p<sub>prev</sub> = [(1 + 0.2&middot;M<sub>prev</sub>&sup2;) / (1 + 0.2&middot;M<sub>next</sub>&sup2;)]<sup>3.5</sup><br/>
+        Exact SE Pressure &amp; Drag: C<sub>p,SE</sub> = [2 / (&gamma;&middot;M<sub>&infin;</sub>&sup2;)] &middot; (p/p<sub>&infin;</sub> &minus; 1), &nbsp;&Delta;C<sub>dw,SE</sub> = C<sub>p,SE</sub> &middot; (ds/c) &middot; sin(&theta;)<br/><br/>
+        <strong>Dynamic Pressure, Force &amp; Stiffness Scaling:</strong><br/>
+        Dynamic Pressure &amp; Drag: q<sub>&infin;</sub> = 0.5 &middot; &gamma; &middot; P<sub>&infin;</sub> &middot; M<sub>&infin;</sub>&sup2;, &nbsp;D&prime;<sub>w</sub> = C<sub>dw</sub> &middot; q<sub>&infin;</sub> &middot; c<br/>
+        Bending Stiffness (solid wedge vs. 8.0%): I / I<sub>8%</sub> = (t / 8%)&sup3;
       </div>
       <p class="text-muted" style="font-size:0.8rem;margin:8px 0 0;">
         Streamlines in the Custom Geometry tab visualize local supersonic deflection, shock locations, and expansion fans along your drawn shape; for exact detached bow-shock fields or strong shock–shock interactions, a 2D Euler or viscous CFD solver is required.
@@ -2332,7 +2343,6 @@
         it.x = Math.max(minX, Math.min(maxX - it.w, it.xAnchor - it.w * 0.5));
       });
 
-      // Prevent horizontal overlap between neighboring badges
       for (let i = 1; i < items.length; i++) {
         if (items[i].x < items[i - 1].x + items[i - 1].w + gap) {
           items[i].x = items[i - 1].x + items[i - 1].w + gap;
@@ -2374,11 +2384,9 @@
       ctx.restore();
     };
 
-    // Upper surface Mach badges along the top strip of the workspace
     const upperItems = buildStripPills(res.seUpper, "");
     renderPillRow(upperItems, 16, box.toY(0.088));
 
-    // Lower surface Mach badges along bottom strip if asymmetric
     if (!state.cgSymmetric) {
       const lowerItems = buildStripPills(res.seLower, "L");
       renderPillRow(lowerItems, cgPad.t + box.ph - 14, box.toY(-0.088));

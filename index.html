@@ -759,7 +759,7 @@
             <canvas id="flowCanvas" width="760" height="290"></canvas>
           </div>
           <div class="text-muted" style="font-size:0.72rem;margin-top:6px;">
-            Airfoil vertical thickness magnified 2.5&times; for visual clarity; shock and Mach angles shown at physical inclination relative to flow direction.
+            Positive &alpha; pitches nose-up and negative &alpha; pitches nose-down (matching Custom Geometry). Vertical thickness magnified 2.5&times; for clarity; shock/Mach rays are illustrative flow-relative overlays.
           </div>
         </div>
 
@@ -854,7 +854,7 @@
         <span class="legend-item"><span class="swatch-line" style="background:#94a3b8;border-top:2px dashed #64748b;height:0;"></span>6.0% Double-Wedge Ref.</span>
       </div>
       <div class="text-muted" style="font-size:0.72rem;margin-top:5px;">
-        Positive &alpha; pitches nose-up and negative &alpha; pitches nose-down around mid-chord; corner handles stay at unrotated edit positions so dragging remains accurate.
+        Positive &alpha; pitches nose-up and negative &alpha; pitches nose-down around mid-chord (matching Simulator); corner handles stay at unrotated edit positions so dragging remains accurate.
       </div>
     </div>
 
@@ -1144,6 +1144,11 @@
   const REF_TC = 6.0;
   const BASE_TC = 8.0;
   const I8_SOLID = Math.pow(0.08, 3) / 48.0;
+
+  // Shared canvas pitch angle: negative because canvas +y points downward (+alpha = nose-up)
+  function alphaCanvasRad(alphaDeg) {
+    return -(alphaDeg * Math.PI) / 180;
+  }
 
   const ISA_NODES = [
     [0, 101325], [2, 79495], [5, 54048], [8, 35651],
@@ -1801,10 +1806,11 @@
     const leX = w * 0.38;
     const midX = leX + chordPx * 0.5;
     const halfH = chordPx * (res.tcPct / 100) * 0.5 * 2.5;
+    const aCanvas = alphaCanvasRad(state.alpha);
 
     ctx.save();
     ctx.translate(midX, cy);
-    ctx.rotate(-(state.alpha * Math.PI) / 180);
+    ctx.rotate(aCanvas);
     const lx = -chordPx * 0.5, rx = chordPx * 0.5;
     ctx.beginPath();
     ctx.moveTo(lx, 0); ctx.lineTo(0, -halfH); ctx.lineTo(rx, 0); ctx.lineTo(0, halfH); ctx.closePath();
@@ -1817,8 +1823,8 @@
     ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
 
-    const cosA = Math.cos(-(state.alpha * Math.PI) / 180);
-    const sinA = Math.sin(-(state.alpha * Math.PI) / 180);
+    const cosA = Math.cos(aCanvas);
+    const sinA = Math.sin(aCanvas);
     const rot = (dx, dy) => ({ x: midX + dx * cosA - dy * sinA, y: cy + dx * sinA + dy * cosA });
     const pLE = rot(-chordPx * 0.5, 0);
     const pTop = rot(0, -halfH);
@@ -1949,9 +1955,8 @@
     };
   }
 
-  // Negated angle so +AoA pitches nose-up (matching Simulator and standard aerospace convention)
   function rotateAirfoilPt(x, y, alphaDeg) {
-    const a = -(alphaDeg * Math.PI) / 180;
+    const a = alphaCanvasRad(alphaDeg);
     const dx = x - 0.5;
     const cosA = Math.cos(a);
     const sinA = Math.sin(a);

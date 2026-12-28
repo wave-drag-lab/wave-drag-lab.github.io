@@ -1806,7 +1806,7 @@
     const leX = w * 0.38;
     const midX = leX + chordPx * 0.5;
     const halfH = chordPx * (res.tcPct / 100) * 0.5 * 2.5;
-    const aCanvas = alphaCanvasRad(state.alpha);
+    const aCanvas = -alphaCanvasRad(state.alpha);
 
     ctx.save();
     ctx.translate(midX, cy);
